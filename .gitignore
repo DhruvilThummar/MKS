@@ -44,3 +44,6 @@ next-env.d.ts
 # local dev cms store & uploads
 /data/
 /public/uploads/
+
+.vercel
+.env*
