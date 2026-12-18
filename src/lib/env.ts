@@ -5,7 +5,13 @@ const optionalStr = z.string().optional();
 
 const envSchema = z.object({
   NEXT_PUBLIC_SITE_URL: optionalUrl,
-  DATABASE_URL: optionalUrl,
+  DATABASE_URL: optionalStr,
+  POSTGRES_URL: optionalStr,
+  DIRECT_URL: optionalStr,
+  POSTGRES_PRISMA_URL: optionalStr,
+  ADMIN_EMAIL: optionalStr,
+  ADMIN_PASSWORD: optionalStr,
+  ADMIN_SESSION_SECRET: optionalStr,
   NEXT_PUBLIC_SUPABASE_URL: optionalUrl,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: optionalStr,
   SUPABASE_SERVICE_ROLE_KEY: optionalStr,
@@ -28,6 +34,12 @@ const envSchema = z.object({
 export const env = envSchema.parse({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   DATABASE_URL: process.env.DATABASE_URL,
+  POSTGRES_URL: process.env.POSTGRES_URL,
+  DIRECT_URL: process.env.DIRECT_URL,
+  POSTGRES_PRISMA_URL: process.env.POSTGRES_PRISMA_URL,
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL,
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
+  ADMIN_SESSION_SECRET: process.env.ADMIN_SESSION_SECRET,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,

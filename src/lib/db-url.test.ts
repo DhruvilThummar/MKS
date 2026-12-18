@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { isDirectPostgresUrl, resolveDirectPostgresUrl } from "./db-url";
+
+describe("resolveDirectPostgresUrl", () => {
+  it("prefers POSTGRES_URL or DIRECT_URL when DATABASE_URL is a prisma+postgres Accelerate URL", () => {
+    const resolved = resolveDirectPostgresUrl({
+      DATABASE_URL: "prisma+postgres://accelerate.prisma-data.net/?api_key=abc",
+      POSTGRES_URL: "postgres://user:pass@db.prisma.io:5432/postgres?sslmode=require",
+    });
+
+    expect(resolved).toBe(
+      "postgres://user:pass@db.prisma.io:5432/postgres?sslmode=require",
+    );
+  });
+
+  it("falls back to DATABASE_URL when it is already a direct postgresql URL", () => {
+    const resolved = resolveDirectPostgresUrl({
+      DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
+    });
+
+    expect(resolved).toBe("postgresql://postgres:postgres@127.0.0.1:54322/postgres");
+  });
+
+  it("returns null when only prisma+postgres or empty values are present", () => {
+    expect(
+      resolveDirectPostgresUrl({
+        DATABASE_URL: "prisma+postgres://accelerate.prisma-data.net/?api_key=abc",
+      }),
+    ).toBeNull();
+    expect(resolveDirectPostgresUrl({})).toBeNull();
+    expect(isDirectPostgresUrl("postgres://localhost/db")).toBe(true);
+    expect(isDirectPostgresUrl("prisma+postgres://accelerate")).toBe(false);
+  });
+});
