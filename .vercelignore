@@ -1,7 +1,7 @@
-node_modules
-.next
-.git
-data
-coverage
+/node_modules
+/.next
+/.git
+/data
+/coverage
+/public/uploads
 .env*
-public/uploads
