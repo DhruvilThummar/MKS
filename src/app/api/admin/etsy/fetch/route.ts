@@ -1,0 +1,119 @@
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdminApi } from "@/lib/admin-auth";
+import {
+  extractEtsyListingId,
+  extractTitleFromEtsyUrl,
+  isAllowlistedEtsyUrl,
+} from "@/lib/etsy";
+import { assertSameOrigin, slugify } from "@/lib/security";
+import { getSiteSettings } from "@/lib/settings";
+
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .trim();
+}
+
+function extractMetaContent(html: string, nameOrProp: string): string | null {
+  const pattern = new RegExp(
+    `<meta[^>]+(?:property|name)=["']${nameOrProp}["'][^>]+content=["']([^"']+)["']`,
+    "i",
+  );
+  const reversePattern = new RegExp(
+    `<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${nameOrProp}["']`,
+    "i",
+  );
+  const match = html.match(pattern) ?? html.match(reversePattern);
+  return match ? decodeHtmlEntities(match[1]) : null;
+}
+
+export async function POST(request: NextRequest) {
+  if (!assertSameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
+  }
+
+  const session = await requireAdminApi("EDITOR");
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const body = (await request.json().catch(() => null)) as { url?: string } | null;
+  const rawUrl = body?.url?.trim() ?? "";
+
+  const settings = await getSiteSettings();
+  if (!rawUrl || !isAllowlistedEtsyUrl(rawUrl, { allowShortlinks: settings.allowEtsyMe })) {
+    return NextResponse.json(
+      { error: "Please enter a valid HTTPS Etsy URL (etsy.com)." },
+      { status: 400 },
+    );
+  }
+
+  const etsyListingId = extractEtsyListingId(rawUrl);
+  const urlTitle = extractTitleFromEtsyUrl(rawUrl);
+  const fallbackSlug = urlTitle ? slugify(urlTitle) : etsyListingId ? `piece-${etsyListingId}` : "";
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    const res = await fetch(rawUrl, {
+      method: "GET",
+      redirect: "follow",
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "MKSFineJewelry-AdminImporter/1.0 (+https://mksfinejewelry.com)",
+        Accept: "text/html,application/xhtml+xml",
+      },
+    });
+    clearTimeout(timeout);
+
+    if (!res.ok) {
+      return NextResponse.json({
+        ok: true,
+        partial: true,
+        etsyListingId,
+        title: urlTitle,
+        slug: fallbackSlug,
+        message: `Etsy returned HTTP ${res.status}. Pre-filled listing ID and title from your URL—upload or confirm images below.`,
+      });
+    }
+
+    const html = await res.text();
+    const ogTitle = extractMetaContent(html, "og:title");
+    const cleanTitle = ogTitle
+      ? ogTitle.replace(/\s*-\s*Etsy.*$/i, "").trim()
+      : urlTitle;
+    const description =
+      extractMetaContent(html, "og:description") ??
+      extractMetaContent(html, "description");
+    const ogImage = extractMetaContent(html, "og:image");
+    const priceAmountRaw = extractMetaContent(html, "product:price:amount");
+    const priceCurrency = extractMetaContent(html, "product:price:currency");
+    const parsedPrice = priceAmountRaw ? Number(priceAmountRaw) : null;
+
+    return NextResponse.json({
+      ok: true,
+      partial: false,
+      etsyListingId,
+      title: cleanTitle ?? urlTitle,
+      slug: cleanTitle ? slugify(cleanTitle) : fallbackSlug,
+      description: description ?? null,
+      imageUrl: ogImage ?? null,
+      priceAmount: parsedPrice && Number.isFinite(parsedPrice) ? parsedPrice : null,
+      priceCurrency: priceCurrency?.toUpperCase() ?? null,
+      message: "Fetched public listing details from Etsy. Please verify image rights and pricing before publishing.",
+    });
+  } catch {
+    return NextResponse.json({
+      ok: true,
+      partial: true,
+      etsyListingId,
+      title: urlTitle,
+      slug: fallbackSlug,
+      message: "Could not reach Etsy directly. Pre-filled listing ID and title from your URL.",
+    });
+  }
+}

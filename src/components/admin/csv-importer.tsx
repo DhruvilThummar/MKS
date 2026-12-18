@@ -1,0 +1,199 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import {
+  inferEtsyColumnMapping,
+  mapCsvRowsToProducts,
+  parseCsv,
+  type CsvColumnMapping,
+} from "@/lib/csv-import";
+
+export function CsvImporter({ allowEtsyMe }: { allowEtsyMe: boolean }) {
+  const [csvText, setCsvText] = useState("");
+  const [mapping, setMapping] = useState<CsvColumnMapping>({
+    title: "",
+    description: "",
+    price: "",
+    currency: "",
+    etsyUrl: "",
+    etsyListingId: "",
+    metal: "",
+    category: "",
+    imageUrls: "",
+  });
+  const [importing, setImporting] = useState(false);
+  const [result, setResult] = useState<{
+    createdCount: number;
+    updatedCount: number;
+    skippedCount: number;
+    rowWarnings: Array<{ rowIndex: number; title: string; warnings: string[]; errors: string[] }>;
+  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const table = useMemo(() => (csvText ? parseCsv(csvText) : { headers: [], rows: [] }), [csvText]);
+  const preview = useMemo(
+    () =>
+      table.rows.length
+        ? mapCsvRowsToProducts(table.rows, mapping, { allowEtsyMe })
+        : [],
+    [table.rows, mapping, allowEtsyMe],
+  );
+
+  async function handleFileSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    setCsvText(text);
+    const parsed = parseCsv(text);
+    setMapping(inferEtsyColumnMapping(parsed.headers));
+    setResult(null);
+    setError(null);
+  }
+
+  async function handleImport() {
+    setError(null);
+    setImporting(true);
+    try {
+      const res = await fetch("/api/admin/products/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ csvText, mapping }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Import failed.");
+      }
+      setResult(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Import failed.");
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  const mappingFields: Array<{ key: keyof CsvColumnMapping; label: string }> = [
+    { key: "title", label: "Title *" },
+    { key: "description", label: "Description" },
+    { key: "price", label: "Price" },
+    { key: "currency", label: "Currency" },
+    { key: "etsyUrl", label: "Etsy Listing URL" },
+    { key: "etsyListingId", label: "Etsy Listing ID" },
+    { key: "metal", label: "Metal / Material" },
+    { key: "category", label: "Category" },
+    { key: "imageUrls", label: "Image URLs" },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <div className="border border-border bg-surface-alt p-6">
+        <label className="block text-xs font-medium">
+          Upload Etsy Listings CSV
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleFileSelect}
+            className="mt-3 block w-full text-xs text-text-muted file:mr-4 file:min-h-10 file:border file:border-border file:bg-bg file:px-4 file:text-xs file:font-medium"
+          />
+        </label>
+        <p className="mt-2 text-xs text-text-muted">
+          New rows are imported as Drafts. Existing products matched by Etsy Listing ID are updated.
+        </p>
+      </div>
+
+      {table.headers.length > 0 && (
+        <div className="border border-border bg-bg p-6 space-y-6">
+          <h2 className="font-serif text-2xl">Map CSV Columns</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {mappingFields.map((field) => (
+              <label key={field.key} className="block text-xs font-medium">
+                {field.label}
+                <select
+                  value={mapping[field.key]}
+                  onChange={(e) =>
+                    setMapping((prev) => ({ ...prev, [field.key]: e.target.value }))
+                  }
+                  className="mt-1.5 min-h-10 w-full border border-border bg-bg px-3 text-sm"
+                >
+                  <option value="">— Skip —</option>
+                  {table.headers.map((header) => (
+                    <option key={header} value={header}>
+                      {header}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {preview.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-serif text-2xl">
+              Preview ({preview.length} rows)
+            </h2>
+            <button
+              type="button"
+              disabled={importing}
+              onClick={handleImport}
+              className="min-h-11 bg-text px-6 text-xs font-medium text-white disabled:opacity-50"
+            >
+              {importing ? "Importing..." : `Import ${preview.length} rows as Drafts`}
+            </button>
+          </div>
+
+          <div className="overflow-x-auto border border-border">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead className="border-b border-border bg-surface-alt text-text-muted">
+                <tr>
+                  <th className="p-3">#</th>
+                  <th className="p-3">Title</th>
+                  <th className="p-3">Price</th>
+                  <th className="p-3">Category</th>
+                  <th className="p-3">Etsy ID</th>
+                  <th className="p-3">Warnings / Errors</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {preview.slice(0, 50).map((row) => (
+                  <tr key={row.rowIndex}>
+                    <td className="p-3">{row.rowIndex}</td>
+                    <td className="p-3 font-medium">{row.title || "(missing)"}</td>
+                    <td className="p-3">
+                      {row.priceEUR ? `€${row.priceEUR}` : row.priceGBP ? `£${row.priceGBP}` : "On Etsy"}
+                    </td>
+                    <td className="p-3">{row.categoryName ?? "—"}</td>
+                    <td className="p-3">{row.etsyListingId ?? "—"}</td>
+                    <td className="p-3 text-text-muted">
+                      {[...row.errors, ...row.warnings].join(" · ") || "OK"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="border border-text bg-surface-alt p-4 text-xs">
+          {error}
+        </p>
+      )}
+
+      {result && (
+        <div className="border border-border bg-surface-alt p-6 text-sm space-y-3">
+          <p className="font-medium">
+            Import complete: {result.createdCount} created as drafts,{" "}
+            {result.updatedCount} updated, {result.skippedCount} skipped.
+          </p>
+          <Link href="/admin/products" className="inline-block underline underline-offset-4 text-xs">
+            View Products →
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
