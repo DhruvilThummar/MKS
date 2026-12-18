@@ -75,7 +75,7 @@ export function ShopTheLook({
         {/* Left interactive lookbook photo with admin-managed hotspot pins */}
         <div
           data-gsap="curtain-reveal"
-          className="relative -mx-4 aspect-[4/4.3] overflow-hidden bg-surface-alt sm:mx-0 sm:aspect-[16/11]"
+          className="relative -mx-4 aspect-[16/11] overflow-hidden bg-surface-alt sm:mx-0"
         >
           <Image
             src={config.imageUrl}
@@ -83,7 +83,7 @@ export function ShopTheLook({
             fill
             unoptimized={unoptimized}
             sizes="(max-width: 1024px) 100vw, 60vw"
-            className="object-cover"
+            className="object-cover object-center"
           />
 
           {lookItems.map(({ spot, product }, index) => {
@@ -102,7 +102,7 @@ export function ShopTheLook({
               >
                 <span
                   aria-hidden="true"
-                  className={`relative flex size-7 items-center justify-center rounded-full bg-transparent text-[11px] font-semibold transition-all before:absolute before:-inset-2 before:content-[''] [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:size-8 sm:text-xs ${
+                  className={`relative flex size-6 items-center justify-center rounded-full bg-transparent text-[10px] font-semibold transition-all before:absolute before:-inset-2 before:content-[''] [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:size-8 sm:text-xs ${
                     selected
                       ? "border-2 border-accent text-white ring-1 ring-white/85"
                       : "border-[1.5px] border-white/95 text-white hover:border-accent"

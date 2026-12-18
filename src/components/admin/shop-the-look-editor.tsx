@@ -214,7 +214,7 @@ export function ShopTheLookEditor({
                 src={form.imageUrl}
                 alt={form.imageAlt || "Shop the Look preview"}
                 draggable={false}
-                className="pointer-events-none h-full w-full object-cover"
+                className="pointer-events-none h-full w-full object-cover object-center"
               />
 
               {/* Crosshair guide for active dot */}
