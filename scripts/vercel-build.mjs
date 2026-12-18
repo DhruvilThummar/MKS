@@ -21,12 +21,33 @@ function run(command) {
   execSync(command, { stdio: "inherit" });
 }
 
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function runWithRetry(command, { retries = 3, delayMs = 4000 } = {}) {
+  for (let attempt = 1; attempt <= retries; attempt += 1) {
+    try {
+      run(command);
+      return;
+    } catch (error) {
+      if (attempt === retries) throw error;
+      console.warn(
+        `[vercel-build] "${command}" failed on attempt ${attempt}/${retries}. Retrying in ${delayMs / 1000}s...`,
+      );
+      sleepSync(delayMs);
+    }
+  }
+}
+
 run("npx prisma generate");
 
 if (hasDirectPostgresUrl()) {
-  console.log("\n[vercel-build] Direct Postgres connection detected. Running migrations & idempotent seed...");
-  run("npx prisma migrate deploy");
-  run("node scripts/run-seed.mjs");
+  console.log(
+    "\n[vercel-build] Direct Postgres connection detected. Running migrations & idempotent seed...",
+  );
+  runWithRetry("npx prisma migrate deploy", { retries: 3, delayMs: 4000 });
+  runWithRetry("node scripts/run-seed.mjs", { retries: 3, delayMs: 3000 });
 } else {
   console.log(
     "\n[vercel-build] No direct postgres:// / postgresql:// URL found in env; skipping prisma migrate deploy.",

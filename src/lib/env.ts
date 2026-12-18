@@ -6,6 +6,7 @@ const optionalStr = z.string().optional();
 const envSchema = z.object({
   NEXT_PUBLIC_SITE_URL: optionalUrl,
   DATABASE_URL: optionalStr,
+  DATABASE_URL_POOLED: optionalStr,
   POSTGRES_URL: optionalStr,
   DIRECT_URL: optionalStr,
   POSTGRES_PRISMA_URL: optionalStr,
@@ -34,6 +35,7 @@ const envSchema = z.object({
 export const env = envSchema.parse({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   DATABASE_URL: process.env.DATABASE_URL,
+  DATABASE_URL_POOLED: process.env.DATABASE_URL_POOLED,
   POSTGRES_URL: process.env.POSTGRES_URL,
   DIRECT_URL: process.env.DIRECT_URL,
   POSTGRES_PRISMA_URL: process.env.POSTGRES_PRISMA_URL,

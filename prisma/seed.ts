@@ -7,7 +7,7 @@ import {
 } from "../src/data/catalog";
 import { DEFAULT_SITE_SETTINGS } from "../src/data/default-settings";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { resolveDirectPostgresUrl } from "../src/lib/db-url";
+import { resolvePooledPostgresUrl } from "../src/lib/db-url";
 
 try {
   process.loadEnvFile?.(".env.local");
@@ -21,14 +21,14 @@ try {
 }
 
 async function main() {
-  const connectionString = resolveDirectPostgresUrl(process.env);
+  const connectionString = resolvePooledPostgresUrl(process.env);
   if (!connectionString) {
     throw new Error(
-      "A direct postgres:// or postgresql:// URL (POSTGRES_URL, DIRECT_URL, or DATABASE_URL) is required to run seed.",
+      "A direct postgres:// or postgresql:// URL (DATABASE_URL_POOLED, POSTGRES_URL, DIRECT_URL, or DATABASE_URL) is required to run seed.",
     );
   }
 
-  const adapter = new PrismaPg({ connectionString, max: 3 });
+  const adapter = new PrismaPg({ connectionString, max: 1 });
   const prisma = new PrismaClient({ adapter });
 
   try {

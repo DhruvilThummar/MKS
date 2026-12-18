@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isDirectPostgresUrl, resolveDirectPostgresUrl } from "./db-url";
+import {
+  isDirectPostgresUrl,
+  resolveDirectPostgresUrl,
+  resolvePooledPostgresUrl,
+} from "./db-url";
 
 describe("resolveDirectPostgresUrl", () => {
   it("prefers POSTGRES_URL or DIRECT_URL when DATABASE_URL is a prisma+postgres Accelerate URL", () => {
@@ -19,6 +23,17 @@ describe("resolveDirectPostgresUrl", () => {
     });
 
     expect(resolved).toBe("postgresql://postgres:postgres@127.0.0.1:54322/postgres");
+  });
+
+  it("prefers DATABASE_URL_POOLED for runtime queries when configured", () => {
+    const pooled = resolvePooledPostgresUrl({
+      POSTGRES_URL: "postgres://direct@db.prisma.io:5432/postgres",
+      DATABASE_URL_POOLED: "postgres://pooled@db.prisma.io:5432/postgres?pgbouncer=true",
+    });
+
+    expect(pooled).toBe(
+      "postgres://pooled@db.prisma.io:5432/postgres?pgbouncer=true",
+    );
   });
 
   it("returns null when only prisma+postgres or empty values are present", () => {
