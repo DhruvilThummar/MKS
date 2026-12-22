@@ -14,9 +14,10 @@ import { validateProductForPublish } from "@/lib/product-validation";
 import { createDraftPreviewToken, sanitizePlainText, slugify } from "@/lib/security";
 import {
   getSiteSettings,
+  heroSlideSchema,
+  homeSectionsSchema,
   instagramImageSchema,
   shopTheLookSchema,
-  siteImageUrlSchema,
   siteSettingsSchema,
   type ShopTheLookConfig,
   type SiteSettings,
@@ -987,10 +988,9 @@ export async function saveShopTheLookAction(
 }
 
 const siteMediaPayloadSchema = z.object({
-  heroPrimaryImageUrl: siteImageUrlSchema,
-  heroPrimaryImageAlt: z.string().min(1).max(240),
-  heroSecondaryImageUrl: siteImageUrlSchema,
-  heroSecondaryImageAlt: z.string().min(1).max(240),
+  heroSlides: z.array(heroSlideSchema).min(1).max(8),
+  standardsBar: z.array(z.string().min(1).max(120)).max(8),
+  homeSections: homeSectionsSchema,
   instagramImages: z.array(instagramImageSchema).max(12),
 });
 
@@ -1010,12 +1010,16 @@ export async function saveSiteMediaAction(
   }
 
   const currentSettings = await getSiteSettings();
+  const leadSlide = parsed.data.heroSlides[0];
   const mergedSettings: SiteSettings = {
     ...currentSettings,
-    heroPrimaryImageUrl: parsed.data.heroPrimaryImageUrl,
-    heroPrimaryImageAlt: parsed.data.heroPrimaryImageAlt,
-    heroSecondaryImageUrl: parsed.data.heroSecondaryImageUrl,
-    heroSecondaryImageAlt: parsed.data.heroSecondaryImageAlt,
+    heroSlides: parsed.data.heroSlides,
+    standardsBar: parsed.data.standardsBar,
+    homeSections: parsed.data.homeSections,
+    heroPrimaryImageUrl: leadSlide.primaryImageUrl,
+    heroPrimaryImageAlt: leadSlide.primaryImageAlt,
+    heroSecondaryImageUrl: leadSlide.secondaryImageUrl,
+    heroSecondaryImageAlt: leadSlide.secondaryImageAlt,
     instagramImages: parsed.data.instagramImages,
   };
 
@@ -1024,8 +1028,8 @@ export async function saveSiteMediaAction(
     action: "UPDATE_SITE_MEDIA",
     entityId: "site_settings.media",
     diff: {
-      heroPrimaryImageUrl: parsed.data.heroPrimaryImageUrl,
-      heroSecondaryImageUrl: parsed.data.heroSecondaryImageUrl,
+      heroSlideCount: parsed.data.heroSlides.length,
+      standardsCount: parsed.data.standardsBar.length,
       instagramCount: parsed.data.instagramImages.length,
     },
   });

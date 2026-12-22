@@ -33,10 +33,9 @@ async function AdminMediaContent() {
     <AdminShell session={session}>
       <MediaManager
         initialMedia={{
-          heroPrimaryImageUrl: settings.heroPrimaryImageUrl,
-          heroPrimaryImageAlt: settings.heroPrimaryImageAlt,
-          heroSecondaryImageUrl: settings.heroSecondaryImageUrl,
-          heroSecondaryImageAlt: settings.heroSecondaryImageAlt,
+          heroSlides: settings.heroSlides,
+          standardsBar: settings.standardsBar,
+          homeSections: settings.homeSections,
           instagramImages: settings.instagramImages,
         }}
         categories={categories}

@@ -13,7 +13,15 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
-export function HomeProductShowcase({ products }: { products: Product[] }) {
+export function HomeProductShowcase({
+  products,
+  eyebrow = "Most Coveted",
+  heading = "Fine jewelry for every day",
+}: {
+  products: Product[];
+  eyebrow?: string;
+  heading?: string;
+}) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [scrollState, setScrollState] = useState({
     progress: 0,
@@ -176,10 +184,10 @@ export function HomeProductShowcase({ products }: { products: Product[] }) {
       >
         <div>
           <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-text-muted">
-            Most Coveted
+            {eyebrow}
           </p>
           <h2 className="mt-2 font-serif text-2xl font-normal tracking-[-0.02em] sm:text-4xl">
-            Fine jewelry for every day
+            {heading}
           </h2>
         </div>
 
@@ -255,7 +263,7 @@ export function HomeProductShowcase({ products }: { products: Product[] }) {
             event.stopPropagation();
           }
         }}
-        className={`no-scrollbar -mx-4 mt-6 grid auto-cols-[62%] grid-flow-col gap-3 overflow-x-auto px-4 pb-2 snap-x snap-mandatory sm:mx-0 sm:mt-10 sm:auto-cols-[44%] sm:gap-4 sm:px-0 md:auto-cols-[31%] lg:auto-cols-[23.6%] lg:gap-6 ${
+        className={`no-scrollbar mt-6 grid auto-cols-[64%] grid-flow-col gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory sm:mt-10 sm:auto-cols-[44%] sm:gap-4 md:auto-cols-[31%] lg:auto-cols-[23.6%] lg:gap-6 ${
           isDragging ? "cursor-grabbing select-none snap-none" : "sm:cursor-grab"
         }`}
       >

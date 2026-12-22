@@ -180,7 +180,7 @@ export function CatalogBrowser({
         <div
           role="navigation"
           aria-label="Quick category filter"
-          className="no-scrollbar -mx-4 mt-6 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+          className="no-scrollbar mt-6 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1"
         >
           <button
             type="button"

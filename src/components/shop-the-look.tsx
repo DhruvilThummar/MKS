@@ -75,7 +75,7 @@ export function ShopTheLook({
         {/* Left interactive lookbook photo with admin-managed hotspot pins */}
         <div
           data-gsap="curtain-reveal"
-          className="relative -mx-4 aspect-[16/11] overflow-hidden bg-surface-alt sm:mx-0"
+          className="relative aspect-[16/11] overflow-hidden bg-surface-alt"
         >
           <Image
             src={config.imageUrl}

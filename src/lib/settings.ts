@@ -38,6 +38,35 @@ export const shopTheLookHotspotSchema = z.object({
   yPercent: z.number().min(0).max(100),
 });
 
+export const heroSlideSchema = z.object({
+  id: z.string().min(1).max(80),
+  eyebrow: z.string().min(1).max(120),
+  headline: z.string().min(1).max(180),
+  subtitle: z.string().min(1).max(320),
+  primaryImageUrl: siteImageUrlSchema,
+  primaryImageAlt: z.string().min(1).max(240),
+  secondaryImageUrl: siteImageUrlSchema,
+  secondaryImageAlt: z.string().min(1).max(240),
+  ctaLabel: z.string().min(1).max(60),
+  ctaHref: z.string().min(1).max(200),
+  secondaryCtaLabel: z.string().min(1).max(60),
+  secondaryCtaHref: z.string().min(1).max(200),
+});
+
+export const homeSectionsSchema = z.object({
+  categoriesHeading: z.string().min(1).max(120),
+  categoriesLinkLabel: z.string().min(1).max(60),
+  bespokeTileLabel: z.string().min(1).max(60),
+  bespokeTileImageUrl: siteImageUrlSchema,
+  showcaseEyebrow: z.string().min(1).max(120),
+  showcaseHeading: z.string().min(1).max(180),
+  storiesEyebrow: z.string().min(1).max(120),
+  storiesHeading: z.string().min(1).max(180),
+  standardsEyebrow: z.string().min(1).max(120),
+  standardsHeading: z.string().min(1).max(180),
+  instagramEyebrow: z.string().min(1).max(120),
+});
+
 export const shopTheLookSchema = z.object({
   enabled: z.boolean(),
   eyebrow: z.string().max(120),
@@ -75,6 +104,9 @@ export const siteSettingsSchema = z.object({
   heroPrimaryImageAlt: z.string().min(1).max(240),
   heroSecondaryImageUrl: siteImageUrlSchema,
   heroSecondaryImageAlt: z.string().min(1).max(240),
+  heroSlides: z.array(heroSlideSchema).min(1).max(8),
+  standardsBar: z.array(z.string().min(1).max(120)).max(8),
+  homeSections: homeSectionsSchema,
   claimsRegister: z.array(claimSchema),
   shopTheLook: shopTheLookSchema,
   legal: z.object({
@@ -87,15 +119,45 @@ export const siteSettingsSchema = z.object({
 });
 
 export type ClaimEntry = z.infer<typeof claimSchema>;
+export type HeroSlideConfig = z.infer<typeof heroSlideSchema>;
+export type HomeSectionsConfig = z.infer<typeof homeSectionsSchema>;
 export type ShopTheLookHotspot = z.infer<typeof shopTheLookHotspotSchema>;
 export type ShopTheLookConfig = z.infer<typeof shopTheLookSchema>;
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 
 function mergeWithDefaultSettings(raw: Partial<SiteSettings> | null | undefined): SiteSettings {
   if (!raw || typeof raw !== "object") return DEFAULT_SITE_SETTINGS;
+
+  const fallbackFirstSlide: HeroSlideConfig = {
+    ...DEFAULT_SITE_SETTINGS.heroSlides[0],
+    headline: raw.tagline || DEFAULT_SITE_SETTINGS.heroSlides[0].headline,
+    primaryImageUrl:
+      raw.heroPrimaryImageUrl || DEFAULT_SITE_SETTINGS.heroSlides[0].primaryImageUrl,
+    primaryImageAlt:
+      raw.heroPrimaryImageAlt || DEFAULT_SITE_SETTINGS.heroSlides[0].primaryImageAlt,
+    secondaryImageUrl:
+      raw.heroSecondaryImageUrl || DEFAULT_SITE_SETTINGS.heroSlides[0].secondaryImageUrl,
+    secondaryImageAlt:
+      raw.heroSecondaryImageAlt || DEFAULT_SITE_SETTINGS.heroSlides[0].secondaryImageAlt,
+  };
+
+  const mergedSlides =
+    Array.isArray(raw.heroSlides) && raw.heroSlides.length > 0
+      ? raw.heroSlides
+      : [fallbackFirstSlide, ...DEFAULT_SITE_SETTINGS.heroSlides.slice(1)];
+
   return {
     ...DEFAULT_SITE_SETTINGS,
     ...raw,
+    heroSlides: mergedSlides,
+    standardsBar:
+      Array.isArray(raw.standardsBar) && raw.standardsBar.length > 0
+        ? raw.standardsBar
+        : DEFAULT_SITE_SETTINGS.standardsBar,
+    homeSections: {
+      ...DEFAULT_SITE_SETTINGS.homeSections,
+      ...(raw.homeSections ?? {}),
+    },
     announcement: {
       ...DEFAULT_SITE_SETTINGS.announcement,
       ...(raw.announcement ?? {}),
