@@ -90,7 +90,7 @@ export function SiteHeader({ brandName = "MKS Fine Jewelry" }: { brandName?: str
           : "border-b border-border/80 bg-bg/95 text-text backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto grid h-16 max-w-[1380px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:h-20 sm:px-6 lg:px-10">
+      <div className="mx-auto grid h-16 max-w-[1380px] grid-cols-[auto_1fr_auto] items-center gap-2 px-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:h-20 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-10">
         {/* Left Category & Shop Nav */}
         <div className="flex items-center">
           <button
@@ -133,11 +133,11 @@ export function SiteHeader({ brandName = "MKS Fine Jewelry" }: { brandName?: str
           className="flex flex-col items-center justify-center text-center"
           aria-label={`${brandName} home`}
         >
-          <span className="font-serif text-[22px] leading-none tracking-[0.24em] sm:text-[30px] sm:tracking-[0.26em]">
+          <span className="font-serif text-[19px] leading-none tracking-[0.2em] min-[375px]:text-[22px] min-[375px]:tracking-[0.24em] sm:text-[30px] sm:tracking-[0.26em]">
             MKS
           </span>
           <span
-            className={`mt-1 text-[8px] uppercase tracking-[0.24em] sm:text-[9px] sm:tracking-[0.28em] ${
+            className={`mt-1 text-[7.5px] uppercase tracking-[0.2em] min-[375px]:text-[8px] min-[375px]:tracking-[0.24em] sm:text-[9px] sm:tracking-[0.28em] ${
               isOverlay ? "text-white/80" : "text-text-muted"
             }`}
           >
@@ -146,7 +146,7 @@ export function SiteHeader({ brandName = "MKS Fine Jewelry" }: { brandName?: str
         </Link>
 
         {/* Right Editorial Nav, Search & Currency */}
-        <div className="flex items-center justify-end gap-2 sm:gap-4 xl:gap-6">
+        <div className="flex items-center justify-end gap-1 min-[375px]:gap-2 sm:gap-4 xl:gap-6">
           <nav className="hidden items-center gap-6 xl:gap-7 lg:flex" aria-label="Secondary navigation">
             {rightLinks.map(([label, href]) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);

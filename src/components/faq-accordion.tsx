@@ -15,7 +15,7 @@ export function FaqAccordion({ categories }: { categories: FaqCategoryDTO[] }) {
         <section key={category.id} aria-labelledby={`faq-cat-${category.id}`}>
           <h2
             id={`faq-cat-${category.id}`}
-            className="border-b border-border pb-3 font-serif text-3xl"
+            className="border-b border-border pb-3 font-serif text-2xl sm:text-3xl"
           >
             {category.name}
           </h2>
@@ -29,7 +29,7 @@ export function FaqAccordion({ categories }: { categories: FaqCategoryDTO[] }) {
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${item.id}`}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-base font-medium text-text"
+                    className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-[15px] font-medium text-text sm:text-base"
                   >
                     <span>{item.question}</span>
                     <ChevronDown
@@ -41,7 +41,7 @@ export function FaqAccordion({ categories }: { categories: FaqCategoryDTO[] }) {
                   {isOpen && (
                     <div
                       id={`faq-panel-${item.id}`}
-                      className="pb-5 pr-8 text-sm leading-7 text-text-muted"
+                      className="pb-5 pr-2 text-sm leading-7 text-text-muted sm:pr-8"
                     >
                       {item.answer}
                     </div>

@@ -70,8 +70,8 @@ export function ShopTheLook({
   const unoptimized = !isOptimizedImageSource(config.imageUrl);
 
   return (
-    <section className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
-      <div className="grid items-center gap-7 lg:grid-cols-[1.15fr_.85fr] lg:gap-16">
+    <section className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-24">
+      <div className="grid items-start gap-7 md:grid-cols-[1.05fr_.95fr] md:items-center md:gap-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-16">
         {/* Left interactive lookbook photo with admin-managed hotspot pins */}
         <div
           data-gsap="curtain-reveal"

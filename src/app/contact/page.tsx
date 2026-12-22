@@ -16,7 +16,7 @@ export default async function ContactPage() {
   const settings = await getSiteSettings();
 
   return (
-    <main className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10 lg:py-20">
+    <main className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -24,21 +24,21 @@ export default async function ContactPage() {
         ])}
       />
 
-      <header className="max-w-3xl border-b border-border pb-10">
-        <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
+      <header className="max-w-3xl border-b border-border pb-8 sm:pb-10">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">
           Studio Correspondence
         </p>
-        <h1 className="mt-3 font-serif text-5xl tracking-[-0.03em] sm:text-6xl">
+        <h1 className="mt-2 font-serif text-[clamp(2rem,6vw,3.75rem)] leading-[1.04] tracking-[-0.03em] sm:mt-3">
           Contact
         </h1>
-        <p className="mt-5 text-base leading-7 text-text-muted">
+        <p className="mt-4 text-sm leading-6 text-text-muted sm:mt-5 sm:text-base sm:leading-7">
           Whether you are commissioning a custom piece or have a question about
           an existing Etsy order, here is the quickest way to reach us.
         </p>
       </header>
 
-      <div className="grid gap-6 py-12 md:grid-cols-3">
-        <div className="border border-border bg-surface-alt p-7">
+      <div className="grid gap-5 py-10 sm:grid-cols-2 sm:gap-6 sm:py-12 lg:grid-cols-3">
+        <div className="border border-border bg-surface-alt p-5 sm:p-7">
           <p className="text-xs uppercase tracking-[0.12em] text-text-muted">
             Custom Design
           </p>

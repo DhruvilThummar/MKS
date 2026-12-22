@@ -16,27 +16,27 @@ export default async function AboutPage() {
   const approvedClaims = settings.claimsRegister.filter((c) => c.approved);
 
   return (
-    <main className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10 lg:py-20">
+    <main className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
           { name: "About", path: "/about" },
         ])}
       />
-      <header className="max-w-3xl border-b border-border pb-10">
-        <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
+      <header className="max-w-3xl border-b border-border pb-8 sm:pb-10">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">
           The House
         </p>
-        <h1 className="mt-3 font-serif text-5xl tracking-[-0.03em] sm:text-6xl">
+        <h1 className="mt-2 font-serif text-[clamp(2rem,6vw,3.75rem)] leading-[1.04] tracking-[-0.03em] sm:mt-3">
           Designed With Intention.
         </h1>
-        <p className="mt-5 text-base leading-7 text-text-muted">
+        <p className="mt-4 text-sm leading-6 text-text-muted sm:mt-5 sm:text-base sm:leading-7">
           {settings.brandName} exists to turn personal ideas into fine jewelry
           with enduring proportion and meaning.
         </p>
       </header>
 
-      <div className="grid gap-10 py-12 md:grid-cols-[240px_1fr]">
+      <div className="grid gap-8 py-10 sm:gap-10 sm:py-12 md:grid-cols-[200px_1fr] lg:grid-cols-[240px_1fr]">
         <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
           Philosophy &amp; Craft
         </p>

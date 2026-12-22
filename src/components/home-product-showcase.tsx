@@ -4,7 +4,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Product } from "@/data/catalog";
 import { Arrow } from "./icons";
 import { ProductCard } from "./product-card";
@@ -15,9 +15,23 @@ if (typeof window !== "undefined") {
 
 export function HomeProductShowcase({ products }: { products: Product[] }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [scrollState, setScrollState] = useState({
+    progress: 0,
+    canPrev: false,
+    canNext: true,
+    hasOverflow: false,
+  });
+  const [isDragging, setIsDragging] = useState(false);
+
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const hasInteractedRef = useRef(false);
+  const dragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startScrollLeft: number;
+    moved: boolean;
+  }>({ active: false, startX: 0, startScrollLeft: 0, moved: false });
 
   const categories = useMemo(() => {
     const unique = [...new Set(products.map((p) => p.category).filter(Boolean))];
@@ -32,6 +46,33 @@ export function HomeProductShowcase({ products }: { products: Product[] }) {
     return products.filter((p) => p.category === selectedCategory);
   }, [products, selectedCategory]);
 
+  const updateScrollMetrics = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const hasOverflow = maxScroll > 8;
+    const progress = hasOverflow ? Math.min(1, Math.max(0, track.scrollLeft / maxScroll)) : 0;
+    setScrollState({
+      progress,
+      canPrev: track.scrollLeft > 8,
+      canNext: track.scrollLeft < maxScroll - 8,
+      hasOverflow,
+    });
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    updateScrollMetrics();
+    track.addEventListener("scroll", updateScrollMetrics, { passive: true });
+    window.addEventListener("resize", updateScrollMetrics);
+    return () => {
+      track.removeEventListener("scroll", updateScrollMetrics);
+      window.removeEventListener("resize", updateScrollMetrics);
+    };
+  }, [visibleProducts.length, updateScrollMetrics]);
+
   useGSAP(
     () => {
       const track = trackRef.current;
@@ -39,6 +80,7 @@ export function HomeProductShowcase({ products }: { products: Product[] }) {
 
       if (hasInteractedRef.current) {
         track.scrollTo({ left: 0, behavior: "auto" });
+        requestAnimationFrame(updateScrollMetrics);
       }
 
       const mm = gsap.matchMedia();
@@ -76,16 +118,50 @@ export function HomeProductShowcase({ products }: { products: Product[] }) {
 
       return () => mm.revert();
     },
-    { scope: sectionRef, dependencies: [selectedCategory] },
+    { scope: sectionRef, dependencies: [selectedCategory, updateScrollMetrics] },
   );
 
   function scrollCarousel(direction: "prev" | "next") {
     const track = trackRef.current;
     if (!track) return;
-    const distance = Math.max(280, Math.round(track.clientWidth * 0.75));
+    const distance = Math.max(260, Math.round(track.clientWidth * 0.75));
     track.scrollBy({
       left: direction === "next" ? distance : -distance,
       behavior: "smooth",
+    });
+  }
+
+  function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "touch") return;
+    const track = trackRef.current;
+    if (!track) return;
+    dragRef.current = {
+      active: true,
+      startX: event.clientX,
+      startScrollLeft: track.scrollLeft,
+      moved: false,
+    };
+    setIsDragging(true);
+  }
+
+  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!dragRef.current.active || !trackRef.current) return;
+    const delta = event.clientX - dragRef.current.startX;
+    if (Math.abs(delta) > 6) {
+      dragRef.current.moved = true;
+    }
+    if (dragRef.current.moved) {
+      trackRef.current.scrollLeft = dragRef.current.startScrollLeft - delta;
+    }
+  }
+
+  function endDrag() {
+    if (!dragRef.current.active) return;
+    dragRef.current.active = false;
+    setIsDragging(false);
+    // Reset moved flag after click bubble check
+    requestAnimationFrame(() => {
+      dragRef.current.moved = false;
     });
   }
 
@@ -141,22 +217,24 @@ export function HomeProductShowcase({ products }: { products: Product[] }) {
             <button
               type="button"
               onClick={() => scrollCarousel("prev")}
+              disabled={!scrollState.canPrev}
               aria-label="Previous pieces"
-              className="hidden size-9 items-center justify-center rounded-full border border-border bg-bg text-text transition-colors hover:border-text sm:inline-flex"
+              className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
             >
               <Arrow className="size-3.5 rotate-180" />
             </button>
             <button
               type="button"
               onClick={() => scrollCarousel("next")}
+              disabled={!scrollState.canNext}
               aria-label="Next pieces"
-              className="hidden size-9 items-center justify-center rounded-full border border-border bg-bg text-text transition-colors hover:border-text sm:inline-flex"
+              className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
             >
               <Arrow className="size-3.5" />
             </button>
             <Link
               href="/shop"
-              className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-text underline decoration-border underline-offset-8 transition-colors hover:decoration-text sm:ml-2"
+              className="ml-1 inline-flex min-h-9 items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-text underline decoration-border underline-offset-8 transition-colors hover:decoration-text sm:ml-2"
             >
               Shop all
             </Link>
@@ -166,7 +244,20 @@ export function HomeProductShowcase({ products }: { products: Product[] }) {
 
       <div
         ref={trackRef}
-        className="no-scrollbar -mx-4 mt-6 grid auto-cols-[62%] grid-flow-col gap-3 overflow-x-auto px-4 pb-2 snap-x snap-mandatory sm:mx-0 sm:mt-10 sm:auto-cols-[44%] sm:gap-4 sm:px-0 md:auto-cols-[31%] lg:auto-cols-[23.6%] lg:gap-6"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerLeave={endDrag}
+        onClickCapture={(event) => {
+          if (dragRef.current.moved) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+        className={`no-scrollbar -mx-4 mt-6 grid auto-cols-[62%] grid-flow-col gap-3 overflow-x-auto px-4 pb-2 snap-x snap-mandatory sm:mx-0 sm:mt-10 sm:auto-cols-[44%] sm:gap-4 sm:px-0 md:auto-cols-[31%] lg:auto-cols-[23.6%] lg:gap-6 ${
+          isDragging ? "cursor-grabbing select-none snap-none" : "sm:cursor-grab"
+        }`}
       >
         {visibleProducts.map((product, index) => (
           <div key={product.slug} data-gsap="showcase-card" className="snap-start">
@@ -178,6 +269,21 @@ export function HomeProductShowcase({ products }: { products: Product[] }) {
           </div>
         ))}
       </div>
+
+      {/* Smooth carousel scroll track indicator */}
+      {scrollState.hasOverflow && (
+        <div
+          aria-hidden="true"
+          className="mt-4 h-[2px] w-full overflow-hidden bg-border/80 sm:mt-6"
+        >
+          <div
+            className="h-full w-1/3 bg-text transition-transform duration-150 ease-out"
+            style={{
+              transform: `translateX(${scrollState.progress * 200}%)`,
+            }}
+          />
+        </div>
+      )}
     </section>
   );
 }

@@ -42,8 +42,33 @@ body {
   }
 }
 
+.mks-hero-fullscreen {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+@supports (min-height: 100dvh) {
+  .mks-hero-fullscreen {
+    min-height: 100dvh;
+  }
+}
+
 .mks-window-enter {
   animation: mks-window-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mks-carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.mks-carousel-progress-active {
+  transform-origin: left center;
+  animation: mks-carousel-progress 6200ms linear forwards;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -91,6 +116,11 @@ body {
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
 }
 
 a,

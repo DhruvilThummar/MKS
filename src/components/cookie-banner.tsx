@@ -161,10 +161,10 @@ export function CookieBanner({
       {bannerOpen && (
         <aside
           aria-label="Cookie consent"
-          className="fixed inset-x-0 bottom-0 z-[90] border-t border-border bg-bg p-5 shadow-[0_-10px_30px_rgba(17,17,17,0.08)] sm:p-6"
+          className="fixed inset-x-0 bottom-0 z-[90] border-t border-border bg-bg p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(17,17,17,0.08)] sm:p-6"
         >
           <div className="mx-auto max-w-[1280px]">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
                 <p className="text-sm font-medium text-text">Your privacy choices</p>
                 <p className="mt-1.5 text-xs leading-5 text-text-muted">
@@ -176,25 +176,25 @@ export function CookieBanner({
               </div>
 
               {!managing ? (
-                <div className="flex flex-wrap gap-3">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
                   <button
                     type="button"
                     onClick={rejectAll}
-                    className="inline-flex min-h-11 items-center justify-center border border-text bg-bg px-5 text-xs font-medium text-text transition-colors hover:bg-surface-alt"
+                    className="inline-flex min-h-11 items-center justify-center border border-text bg-bg px-4 text-xs font-medium text-text transition-colors hover:bg-surface-alt sm:px-5"
                   >
                     Reject all
                   </button>
                   <button
                     type="button"
                     onClick={() => setManaging(true)}
-                    className="inline-flex min-h-11 items-center justify-center border border-border bg-bg px-5 text-xs font-medium text-text transition-colors hover:border-text"
+                    className="inline-flex min-h-11 items-center justify-center border border-border bg-bg px-4 text-xs font-medium text-text transition-colors hover:border-text sm:px-5"
                   >
                     Manage choices
                   </button>
                   <button
                     type="button"
                     onClick={acceptAll}
-                    className="inline-flex min-h-11 items-center justify-center border border-text bg-text px-5 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                    className="col-span-2 inline-flex min-h-11 items-center justify-center border border-text bg-text px-5 text-xs font-medium text-white transition-opacity hover:opacity-90 sm:col-span-1"
                   >
                     Accept all
                   </button>

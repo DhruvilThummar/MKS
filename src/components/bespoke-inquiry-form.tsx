@@ -161,7 +161,7 @@ export function BespokeInquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 border border-border bg-bg p-6 sm:p-8" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-5 border border-border bg-bg p-4 sm:space-y-6 sm:p-8" noValidate>
       {turnstileSiteKey && (
         <Script
           src="https://challenges.cloudflare.com/turnstile/v0/api.js"

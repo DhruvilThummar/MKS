@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { GsapHomeEffects } from "@/components/gsap-motion";
+import {
+  HeroCampaignCarousel,
+  type HeroCarouselSlide,
+} from "@/components/hero-campaign-carousel";
 import { HomeProductShowcase } from "@/components/home-product-showcase";
 import { Arrow, ExternalArrow } from "@/components/icons";
 import { ShopTheLook } from "@/components/shop-the-look";
@@ -48,91 +52,63 @@ export default async function Home() {
     { url: "/images/preview/atelier-craft.jpg", alt: "MKS Fine Jewelry atelier bench and bespoke sketches" },
   ];
 
+  const heroSlides: HeroCarouselSlide[] = [
+    {
+      id: "hero-primary",
+      eyebrow: "Fine Jewelry · Everyday Luxury",
+      headline: settings.tagline,
+      subtitle:
+        "Fine jewelry designed with intention and crafted to be cherished every single day.",
+      primaryImageUrl: settings.heroPrimaryImageUrl,
+      primaryImageAlt: settings.heroPrimaryImageAlt,
+      secondaryImageUrl: settings.heroSecondaryImageUrl,
+      secondaryImageAlt: settings.heroSecondaryImageAlt,
+      ctaLabel: "Shop Now",
+      ctaHref: "/shop",
+      secondaryCtaLabel: "Explore Bespoke",
+      secondaryCtaHref: "/bespoke",
+    },
+    {
+      id: "hero-classics",
+      eyebrow: "The Classics · Signature Silhouettes",
+      headline: "Crafted to wear together.",
+      subtitle:
+        "Balanced proportions across sculpted gold and luminous diamond settings.",
+      primaryImageUrl:
+        heroSplitCollections[0]?.bannerUrl || "/images/preview/collection-diamonds.jpg",
+      primaryImageAlt:
+        heroSplitCollections[0]?.name || "MKS Fine Jewelry diamond and gold essentials",
+      secondaryImageUrl: "/images/preview/collection-gold.jpg",
+      secondaryImageAlt: "Sculptural 18k gold rings and cuffs on alabaster blocks",
+      ctaLabel: "Shop Edit",
+      ctaHref: heroSplitCollections[0]
+        ? `/collections/${heroSplitCollections[0].slug}`
+        : "/collections",
+      secondaryCtaLabel: "Shop All",
+      secondaryCtaHref: "/shop",
+    },
+    {
+      id: "hero-bespoke",
+      eyebrow: "MKS Atelier · Custom Commissions",
+      headline: "Made personal for your milestone.",
+      subtitle:
+        "Collaborate directly with our studio on bespoke heirloom rings, pendants, and custom pieces.",
+      primaryImageUrl: "/images/preview/collection-bridal.jpg",
+      primaryImageAlt: "Bridal 18k gold solitaire ring and diamond earrings on ivory silk",
+      secondaryImageUrl: "/images/preview/atelier-craft.jpg",
+      secondaryImageAlt: "MKS Fine Jewelry atelier bench with custom design sketches",
+      ctaLabel: "Begin Bespoke",
+      ctaHref: "/bespoke",
+      secondaryCtaLabel: "Collections",
+      secondaryCtaHref: "/collections",
+    },
+  ];
+
   return (
     <main id="mks-home-main" className="relative">
       <GsapHomeEffects rootId="mks-home-main" showScrollProgress />
-      {/* 1. Mejuri-Style Split Desktop / Full-Bleed Mobile Campaign Hero */}
-        <section
-          data-gsap="hero-section"
-          className="relative isolate flex min-h-[84svh] items-end overflow-hidden bg-text sm:min-h-[86svh] lg:min-h-[88svh]"
-        >
-          <div
-            data-gsap="hero-media"
-            className="absolute inset-0 grid lg:grid-cols-2"
-          >
-            <div className="relative h-full w-full overflow-hidden">
-              <Image
-                src={settings.heroPrimaryImageUrl}
-                alt={settings.heroPrimaryImageAlt}
-                fill
-                priority
-                unoptimized={!isOptimizedImageSource(settings.heroPrimaryImageUrl)}
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover object-[50%_25%] lg:object-center"
-              />
-            </div>
-            <div className="relative hidden h-full w-full overflow-hidden lg:block">
-              <Image
-                src={settings.heroSecondaryImageUrl}
-                alt={settings.heroSecondaryImageAlt}
-                fill
-                priority
-                unoptimized={!isOptimizedImageSource(settings.heroSecondaryImageUrl)}
-                sizes="50vw"
-                className="object-cover object-center"
-              />
-            </div>
-          </div>
-
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/35 lg:from-black/75 lg:via-black/20"
-            aria-hidden="true"
-          />
-
-          <div className="relative z-10 mx-auto w-full max-w-[1380px] px-4 pb-8 pt-24 text-white sm:px-6 sm:pb-14 sm:pt-32 lg:px-10 lg:pb-20">
-            <div className="max-w-xl">
-              <p
-                data-gsap="hero-item"
-                className="text-[10px] font-medium uppercase tracking-[0.22em] text-white/85 sm:text-[11px]"
-              >
-                Fine Jewelry · Everyday Luxury
-              </p>
-
-              <h1
-                data-gsap="hero-item"
-                className="mt-2.5 font-serif text-[2rem] font-normal leading-[1.04] tracking-[-0.02em] text-white sm:mt-4 sm:text-5xl lg:text-[4.5rem] lg:leading-[0.96]"
-              >
-                {settings.tagline}
-              </h1>
-
-              <p
-                data-gsap="hero-item"
-                className="mt-2.5 max-w-sm text-[13px] leading-5 text-white/90 sm:mt-4 sm:max-w-md sm:text-base sm:leading-6"
-              >
-                Fine jewelry designed with intention and crafted to be cherished every single day.
-              </p>
-
-              <div
-                data-gsap="hero-item"
-                className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4"
-              >
-                <Link
-                  href="/shop"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 bg-white px-4 text-[11px] font-medium uppercase tracking-[0.15em] text-text transition-colors hover:bg-bg sm:min-h-12 sm:px-7"
-                >
-                  Shop Now
-                  <Arrow />
-                </Link>
-                <Link
-                  href="/bespoke"
-                  className="inline-flex min-h-11 items-center justify-center border border-white/70 bg-black/20 px-4 text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-sm transition-colors hover:bg-white/15 sm:min-h-12 sm:border-0 sm:border-b sm:border-white/80 sm:bg-transparent sm:px-1 sm:backdrop-blur-none sm:hover:bg-transparent sm:hover:opacity-80"
-                >
-                  Explore Bespoke
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+      {/* 1. Full-Screen Responsive Campaign Hero Carousel (100dvh across all devices) */}
+      <HeroCampaignCarousel slides={heroSlides} />
 
         {/* Subtle Editorial Standards Strip */}
         <section
@@ -221,13 +197,13 @@ export default async function Home() {
         {/* 5. 2-Up Full-Bleed Iconic Campaign Split */}
         {heroSplitCollections.length > 0 && (
           <section aria-label="Featured editorial campaigns">
-            <div className="grid md:grid-cols-2">
+            <div className="grid sm:grid-cols-2">
               {heroSplitCollections.map((collection) => (
                 <Link
                   key={collection.slug}
                   href={`/collections/${collection.slug}`}
                   data-gsap="parallax-wrap"
-                  className="group relative flex aspect-[4/4.2] items-end overflow-hidden bg-surface-alt sm:aspect-[5/4] lg:aspect-[1/1]"
+                  className="group relative flex aspect-[4/4.2] items-end overflow-hidden bg-surface-alt sm:aspect-[4/4.4] lg:aspect-[1/1]"
                 >
                   <div data-gsap="parallax-media" className="absolute inset-0">
                     {collection.bannerUrl ? (

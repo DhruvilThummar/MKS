@@ -157,7 +157,7 @@ function QuickViewWelcomeDock({
   return (
     <aside
       aria-label="Return to recently viewed piece"
-      className="fixed inset-x-3 bottom-3 z-[60] flex items-center gap-2.5 border border-accent/60 bg-text px-3.5 py-2.5 text-bg shadow-[0_18px_45px_rgba(17,17,17,0.28)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-sm sm:gap-3 sm:px-4 sm:py-3"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] flex items-center gap-2.5 border border-accent/60 bg-text px-3.5 py-2.5 text-bg shadow-[0_18px_45px_rgba(17,17,17,0.28)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-sm sm:gap-3 sm:px-4 sm:py-3"
     >
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-accent">
@@ -367,29 +367,29 @@ export function ProductQuickViewProvider({
           onClick={closeQuickView}
         >
           <div
-            className="mks-window-enter flex max-h-[92svh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-bg shadow-[0_32px_90px_rgba(17,17,17,0.32)] sm:max-h-[92vh] sm:rounded-2xl sm:border-b"
+            className="mks-window-enter flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-bg pb-[env(safe-area-inset-bottom)] shadow-[0_32px_90px_rgba(17,17,17,0.32)] sm:max-h-[90dvh] sm:rounded-2xl sm:border-b sm:pb-0"
             onClick={(event) => event.stopPropagation()}
           >
             {/* Subtle champagne-gold luxury top hairline */}
             <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-accent to-transparent" />
 
             {/* macOS-style window title bar */}
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface-alt/90 px-4 py-3 backdrop-blur-md sm:px-5">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-surface-alt/90 px-3.5 py-2.5 backdrop-blur-md sm:gap-3 sm:px-5 sm:py-3">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={closeQuickView}
                   aria-label="Close product window"
                   title="Close"
-                  className="size-3 rounded-full bg-[#ff5f57] ring-1 ring-black/15 transition-transform hover:scale-110"
+                  className="hidden size-3 rounded-full bg-[#ff5f57] ring-1 ring-black/15 transition-transform hover:scale-110 min-[380px]:inline-block"
                 />
                 <span
                   aria-hidden="true"
-                  className="size-3 rounded-full bg-[#febc2e]/85 ring-1 ring-black/10"
+                  className="hidden size-3 rounded-full bg-[#febc2e]/85 ring-1 ring-black/10 min-[380px]:inline-block"
                 />
                 <span
                   aria-hidden="true"
-                  className="size-3 rounded-full bg-[#28c840]/85 ring-1 ring-black/10"
+                  className="hidden size-3 rounded-full bg-[#28c840]/85 ring-1 ring-black/10 min-[380px]:inline-block"
                 />
                 <button
                   type="button"
