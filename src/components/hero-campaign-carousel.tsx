@@ -180,7 +180,7 @@ export function HeroCampaignCarousel({
 
             <h1
               data-gsap="hero-item"
-              className="mt-2.5 font-serif text-[clamp(2.2rem,6vw,4.85rem)] font-normal leading-[1.0] tracking-[-0.02em] text-white sm:mt-4 sm:leading-[0.96]"
+              className="mt-2.5 font-serif text-[clamp(1.85rem,5vw,4.15rem)] font-normal leading-[1.06] tracking-[-0.015em] text-white sm:mt-4 sm:leading-[1.02]"
             >
               {activeSlide.headline}
             </h1>

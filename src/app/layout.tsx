@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cacheLife } from "next/cache";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Allura, Marcellus, Montserrat } from "next/font/google";
 import { Suspense } from "react";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { CookieBanner } from "@/components/cookie-banner";
@@ -22,7 +22,7 @@ import {
 import { getSiteSettings } from "@/lib/settings";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const montserrat = Montserrat({
   variable: "--font-body",
   subsets: ["latin"],
   weight: "variable",
@@ -30,11 +30,18 @@ const dmSans = DM_Sans({
   preload: false,
 });
 
-const cormorant = Cormorant_Garamond({
+const marcellus = Marcellus({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+  weight: "400",
+  display: "swap",
+  preload: false,
+});
+
+const allura = Allura({
+  variable: "--font-signature",
+  subsets: ["latin"],
+  weight: "400",
   display: "swap",
   preload: false,
 });
@@ -118,7 +125,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${cormorant.variable} h-full antialiased`}
+      className={`${montserrat.variable} ${marcellus.variable} ${allura.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col overflow-x-clip font-sans">
         <JsonLd data={buildOrganizationJsonLd(settings)} />
