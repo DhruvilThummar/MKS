@@ -3,8 +3,9 @@ import { z } from "zod";
 import { DEFAULT_SITE_SETTINGS } from "@/data/default-settings";
 import { readLocalStore } from "@/lib/local-store";
 import { getPrismaClient } from "@/lib/prisma";
+import { getActiveSocialLinks } from "@/lib/social-links";
 
-export { DEFAULT_SITE_SETTINGS };
+export { DEFAULT_SITE_SETTINGS, getActiveSocialLinks };
 
 export const claimSchema = z.object({
   id: z.string().min(1),
@@ -229,26 +230,6 @@ function mergeWithDefaultSettings(raw: Partial<SiteSettings> | null | undefined)
       ? raw.instagramImages
       : DEFAULT_SITE_SETTINGS.instagramImages,
   };
-}
-
-export function getActiveSocialLinks(settings: SiteSettings): SocialLink[] {
-  const fromList = (settings.socialLinks ?? []).filter(
-    (link) => link.enabled && link.url.trim().length > 0,
-  );
-  if (fromList.length > 0) return fromList;
-  if (settings.instagramUrl) {
-    return [
-      {
-        id: "social-instagram-fallback",
-        platform: "instagram",
-        label: "Instagram",
-        handle: settings.instagramHandle || "@mksfinejewelry",
-        url: settings.instagramUrl,
-        enabled: true,
-      },
-    ];
-  }
-  return [];
 }
 
 export function syncSocialAndLegacySettings(settings: SiteSettings): SiteSettings {

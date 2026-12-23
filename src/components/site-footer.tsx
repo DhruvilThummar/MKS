@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { INDICATIVE_PRICE_NOTE } from "@/lib/currency";
-import { getActiveSocialLinks, type SiteSettings } from "@/lib/settings";
+import type { SiteSettings } from "@/lib/settings";
+import { getActiveSocialLinks } from "@/lib/social-links";
 import { ExternalArrow } from "./icons";
 import { MksBrandLogo } from "./mks-brand-logo";
 import { SocialIcon } from "./social-icons";
