@@ -36,7 +36,6 @@ export function buildPageMetadata(options: {
   brandName?: string;
   noIndex?: boolean;
 }): Metadata {
-  const siteUrl = getSiteUrl();
   const brandName = options.brandName || "MKS Fine Jewelry";
   const resolvedImage = toAbsoluteUrl(
     options.imageUrl || "/images/preview/hero-campaign.jpg",
