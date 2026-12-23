@@ -61,6 +61,19 @@ export const env = envSchema.parse({
   SENTRY_DSN: process.env.SENTRY_DSN,
 });
 
+function normalizeSiteUrl(raw: string): string {
+  const trimmed = raw.trim().replace(/\/$/, "");
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
 export function getSiteUrl(): string {
-  return (env.NEXT_PUBLIC_SITE_URL || "https://mksfinejewelry.com").replace(/\/$/, "");
+  const candidate =
+    env.NEXT_PUBLIC_SITE_URL ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL ||
+    "https://mksfinejewelry.com";
+  return normalizeSiteUrl(candidate);
 }

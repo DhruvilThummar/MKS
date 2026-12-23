@@ -4,15 +4,19 @@ import { FaqAccordion } from "@/components/faq-accordion";
 import { ExternalArrow } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { getPublishedFaqs } from "@/lib/catalog-data";
-import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
 import { getSiteSettings } from "@/lib/settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "FAQ",
   description:
     "Frequently asked questions about ordering through Etsy, shipping, materials, custom jewelry, and returns at MKS Fine Jewelry.",
-  alternates: { canonical: "/faq" },
-};
+  path: "/faq",
+});
 
 export default async function FaqPage() {
   const [categories, settings] = await Promise.all([

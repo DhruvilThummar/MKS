@@ -13,7 +13,12 @@ import { SiteHeader } from "@/components/site-header";
 import { getPublishedProducts } from "@/lib/catalog-data";
 import { getEcbEurToGbpRate } from "@/lib/currency-server";
 import { getSiteUrl } from "@/lib/env";
-import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/lib/seo";
+import {
+  buildOrganizationJsonLd,
+  buildWebSiteJsonLd,
+  DEFAULT_SEO_KEYWORDS,
+  toAbsoluteUrl,
+} from "@/lib/seo";
 import { getSiteSettings } from "@/lib/settings";
 import "./globals.css";
 
@@ -43,21 +48,55 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const siteUrl = getSiteUrl();
+  const defaultTitle = settings.seoDefaultTitle || settings.brandName;
+  const heroImage = toAbsoluteUrl(
+    settings.heroSlides[0]?.primaryImageUrl || settings.heroPrimaryImageUrl,
+  );
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: settings.seoDefaultTitle || settings.brandName,
+      default: defaultTitle,
       template: `%s | ${settings.brandName}`,
     },
     description: settings.seoDefaultDescription,
+    keywords: DEFAULT_SEO_KEYWORDS,
+    authors: [{ name: settings.brandName }],
+    creator: settings.brandName,
+    publisher: settings.brandName,
+    category: "Jewelry",
+    alternates: {
+      canonical: "/",
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     openGraph: {
       type: "website",
+      locale: "en_US",
+      url: siteUrl,
       siteName: settings.brandName,
-      title: settings.seoDefaultTitle || settings.brandName,
+      title: defaultTitle,
       description: settings.seoDefaultDescription,
+      images: [
+        {
+          url: heroImage,
+          alt: settings.heroSlides[0]?.primaryImageAlt || defaultTitle,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
+      title: defaultTitle,
+      description: settings.seoDefaultDescription,
+      images: [heroImage],
     },
   };
 }

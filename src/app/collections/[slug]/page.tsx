@@ -9,7 +9,13 @@ import {
   getPublishedCollections,
   resolveSlugRedirect,
 } from "@/lib/catalog-data";
-import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from "@/lib/seo";
+import { getEcbEurToGbpRate } from "@/lib/currency-server";
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
+import { getSiteSettings } from "@/lib/settings";
 
 export async function generateStaticParams() {
   const collections = await getPublishedCollections();
@@ -21,28 +27,21 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, settings] = await Promise.all([params, getSiteSettings()]);
   const { collection } = await getCollectionDetails(slug);
   if (!collection) return { title: "Collection not found" };
 
-  return {
+  return buildPageMetadata({
     title: collection.seoTitle || collection.name,
     description:
       collection.seoDescription ||
       collection.description ||
-      `Explore ${collection.name} by MKS Fine Jewelry.`,
-    alternates: {
-      canonical: `/collections/${collection.slug}`,
-    },
-    openGraph: {
-      title: collection.seoTitle || collection.name,
-      description:
-        collection.seoDescription ||
-        collection.description ||
-        `Explore ${collection.name} by MKS Fine Jewelry.`,
-      ...(collection.bannerUrl ? { images: [collection.bannerUrl] } : {}),
-    },
-  };
+      `Explore ${collection.name} fine jewelry by ${settings.brandName}.`,
+    path: `/collections/${collection.slug}`,
+    imageUrl: collection.bannerUrl || undefined,
+    imageAlt: collection.name,
+    brandName: settings.brandName,
+  });
 }
 
 export default function CollectionPage({
@@ -63,7 +62,11 @@ async function CollectionDetails({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { collection, products } = await getCollectionDetails(slug);
+  const [{ collection, products }, settings, fx] = await Promise.all([
+    getCollectionDetails(slug),
+    getSiteSettings(),
+    getEcbEurToGbpRate(),
+  ]);
 
   if (!collection) {
     const targetSlug = await resolveSlugRedirect("collection", slug);
@@ -87,9 +90,12 @@ async function CollectionDetails({
           name: collection.name,
           description:
             collection.description ??
-            `Explore ${collection.name} by MKS Fine Jewelry.`,
+            `Explore ${collection.name} by ${settings.brandName}.`,
           path: `/collections/${collection.slug}`,
           products,
+          currency: settings.defaultCurrency,
+          eurToGbpRate: fx.rate,
+          brandName: settings.brandName,
         })}
       />
       <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">

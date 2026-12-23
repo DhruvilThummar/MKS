@@ -4,19 +4,39 @@ import { CatalogBrowser } from "@/components/catalog-browser";
 import { JsonLd } from "@/components/json-ld";
 import { CatalogRouteSkeleton } from "@/components/route-skeleton";
 import { getPublishedProducts } from "@/lib/catalog-data";
-import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from "@/lib/seo";
+import { getEcbEurToGbpRate } from "@/lib/currency-server";
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
+import { getSiteSettings } from "@/lib/settings";
 
-export const metadata: Metadata = {
-  title: "Shop",
-  description:
-    "Explore the curated MKS Fine Jewelry catalog across rings, necklaces, earrings, bracelets, and bridal pieces.",
-  alternates: {
-    canonical: "/shop",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [{ products }, settings] = await Promise.all([
+    getPublishedProducts(),
+    getSiteSettings(),
+  ]);
+  const leadImage =
+    products.find((p) => p.featured)?.images?.[0] || products[0]?.images?.[0];
+
+  return buildPageMetadata({
+    title: "Shop All Fine Jewelry",
+    description:
+      "Explore the curated MKS Fine Jewelry catalog across 18k and 14k gold rings, necklaces, earrings, bracelets, and bridal pieces.",
+    path: "/shop",
+    imageUrl: leadImage?.url,
+    imageAlt: leadImage?.alt || "MKS Fine Jewelry catalog",
+    brandName: settings.brandName,
+  });
+}
 
 export default async function ShopPage() {
-  const { products, isPreviewFallback } = await getPublishedProducts();
+  const [{ products, isPreviewFallback }, settings, fx] = await Promise.all([
+    getPublishedProducts(),
+    getSiteSettings(),
+    getEcbEurToGbpRate(),
+  ]);
 
   return (
     <main className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
@@ -32,6 +52,9 @@ export default async function ShopPage() {
           description: "Explore fine jewelry by MKS Fine Jewelry.",
           path: "/shop",
           products,
+          currency: settings.defaultCurrency,
+          eurToGbpRate: fx.rate,
+          brandName: settings.brandName,
         })}
       />
       <header className="border-b border-border pb-6 sm:pb-8">

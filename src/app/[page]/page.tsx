@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { ManageCookiesButton } from "@/components/manage-cookies-button";
 import { MarkdownContent } from "@/components/markdown-content";
 import { CatalogRouteSkeleton } from "@/components/route-skeleton";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/settings";
 
 type LegalPageKey = "impressum" | "privacy-policy" | "terms" | "cookie-policy";
@@ -48,11 +48,11 @@ export async function generateMetadata({
   const { page } = await params;
   const meta = legalMeta[page as LegalPageKey];
   if (!meta) return { title: "Page not found" };
-  return {
+  return buildPageMetadata({
     title: meta.title,
     description: meta.description,
-    alternates: { canonical: `/${page}` },
-  };
+    path: `/${page}`,
+  });
 }
 
 export default function LegalPage({

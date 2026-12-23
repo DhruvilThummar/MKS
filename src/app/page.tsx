@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { EditorialCarousel } from "@/components/editorial-carousel";
@@ -5,6 +6,7 @@ import { GsapHomeEffects } from "@/components/gsap-motion";
 import { HeroCampaignCarousel } from "@/components/hero-campaign-carousel";
 import { HomeProductShowcase } from "@/components/home-product-showcase";
 import { Arrow, ExternalArrow } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
 import { ShopTheLook } from "@/components/shop-the-look";
 import { SocialIcon } from "@/components/social-icons";
 import {
@@ -12,15 +14,30 @@ import {
   getPublishedCollections,
   getPublishedProducts,
 } from "@/lib/catalog-data";
+import { getEcbEurToGbpRate } from "@/lib/currency-server";
 import { isOptimizedImageSource } from "@/lib/image-utils";
+import { buildCollectionPageJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getActiveSocialLinks, getSiteSettings } from "@/lib/settings";
 
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const leadSlide = settings.heroSlides[0];
+  return buildPageMetadata({
+    description: settings.seoDefaultDescription,
+    path: "/",
+    imageUrl: leadSlide?.primaryImageUrl || settings.heroPrimaryImageUrl,
+    imageAlt: leadSlide?.primaryImageAlt || settings.heroPrimaryImageAlt,
+    brandName: settings.brandName,
+  });
+}
+
 export default async function Home() {
-  const [{ products }, categories, collections, settings] = await Promise.all([
+  const [{ products }, categories, collections, settings, fx] = await Promise.all([
     getPublishedProducts(),
     getPublishedCategories(),
     getPublishedCollections(),
     getSiteSettings(),
+    getEcbEurToGbpRate(),
   ]);
 
   const featuredCollections = collections.filter((c) => c.isFeatured);
@@ -55,6 +72,17 @@ export default async function Home() {
 
   return (
     <main id="mks-home-main" className="relative">
+      <JsonLd
+        data={buildCollectionPageJsonLd({
+          name: settings.seoDefaultTitle || settings.brandName,
+          description: settings.seoDefaultDescription,
+          path: "/",
+          products: products.slice(0, 12),
+          currency: settings.defaultCurrency,
+          eurToGbpRate: fx.rate,
+          brandName: settings.brandName,
+        })}
+      />
       <GsapHomeEffects rootId="mks-home-main" showScrollProgress />
       {/* 1. Admin-Managed Full-Screen Campaign Hero Carousel */}
       <HeroCampaignCarousel slides={settings.heroSlides} />

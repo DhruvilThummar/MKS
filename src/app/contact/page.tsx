@@ -3,15 +3,19 @@ import Link from "next/link";
 import { ExternalArrow } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { SocialIcon } from "@/components/social-icons";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo";
 import { getActiveSocialLinks, getSiteSettings } from "@/lib/settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Contact",
   description:
     "Reach MKS Fine Jewelry for bespoke design inquiries, order questions via Etsy, and studio correspondence.",
-  alternates: { canonical: "/contact" },
-};
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();
@@ -23,6 +27,15 @@ export default async function ContactPage() {
           { name: "Home", path: "/" },
           { name: "Contact", path: "/contact" },
         ])}
+      />
+      <JsonLd
+        data={buildWebPageJsonLd({
+          type: "ContactPage",
+          name: "Contact MKS Fine Jewelry",
+          description:
+            "Reach MKS Fine Jewelry for bespoke design inquiries, order questions via Etsy, and studio correspondence.",
+          path: "/contact",
+        })}
       />
 
       <header className="max-w-3xl border-b border-border pb-8 sm:pb-10">

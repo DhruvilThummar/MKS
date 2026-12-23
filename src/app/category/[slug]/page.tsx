@@ -9,7 +9,13 @@ import {
   getPublishedCategories,
   resolveSlugRedirect,
 } from "@/lib/catalog-data";
-import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from "@/lib/seo";
+import { getEcbEurToGbpRate } from "@/lib/currency-server";
+import {
+  buildBreadcrumbJsonLd,
+  buildCollectionPageJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
+import { getSiteSettings } from "@/lib/settings";
 
 export async function generateStaticParams() {
   const categories = await getPublishedCategories();
@@ -21,28 +27,21 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, settings] = await Promise.all([params, getSiteSettings()]);
   const { category } = await getCategoryDetails(slug);
   if (!category) return { title: "Category not found" };
 
-  return {
+  return buildPageMetadata({
     title: category.seoTitle || category.name,
     description:
       category.seoDescription ||
       category.description ||
-      `Explore ${category.name} by MKS Fine Jewelry.`,
-    alternates: {
-      canonical: `/category/${category.slug}`,
-    },
-    openGraph: {
-      title: category.seoTitle || category.name,
-      description:
-        category.seoDescription ||
-        category.description ||
-        `Explore ${category.name} by MKS Fine Jewelry.`,
-      ...(category.imageUrl ? { images: [category.imageUrl] } : {}),
-    },
-  };
+      `Explore ${category.name} fine jewelry crafted by ${settings.brandName}.`,
+    path: `/category/${category.slug}`,
+    imageUrl: category.imageUrl || undefined,
+    imageAlt: category.name,
+    brandName: settings.brandName,
+  });
 }
 
 export default function CategoryPage({
@@ -63,7 +62,11 @@ async function CategoryDetails({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { category, products } = await getCategoryDetails(slug);
+  const [{ category, products }, settings, fx] = await Promise.all([
+    getCategoryDetails(slug),
+    getSiteSettings(),
+    getEcbEurToGbpRate(),
+  ]);
 
   if (!category) {
     const targetSlug = await resolveSlugRedirect("category", slug);
@@ -87,9 +90,12 @@ async function CategoryDetails({
           name: category.name,
           description:
             category.description ??
-            `Shop MKS Fine Jewelry ${category.name.toLowerCase()}.`,
+            `Shop ${settings.brandName} ${category.name.toLowerCase()}.`,
           path: `/category/${category.slug}`,
           products,
+          currency: settings.defaultCurrency,
+          eurToGbpRate: fx.rate,
+          brandName: settings.brandName,
         })}
       />
       <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">

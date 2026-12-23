@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import { BespokeInquiryForm } from "@/components/bespoke-inquiry-form";
 import { JsonLd } from "@/components/json-ld";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import {
+  buildBespokeServiceJsonLd,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
 import { getSiteSettings } from "@/lib/settings";
 
-export const metadata: Metadata = {
-  title: "Bespoke",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Bespoke Jewelry Commissions",
   description:
     "Commission custom fine jewelry with MKS Fine Jewelry. Share your design idea, materials, and inspiration.",
-  alternates: { canonical: "/bespoke" },
-};
+  path: "/bespoke",
+  imageUrl: "/images/preview/atelier-craft.jpg",
+  imageAlt: "MKS Fine Jewelry bespoke studio craftsmanship",
+});
 
 export default async function BespokePage() {
   const settings = await getSiteSettings();
@@ -22,6 +28,7 @@ export default async function BespokePage() {
           { name: "Bespoke", path: "/bespoke" },
         ])}
       />
+      <JsonLd data={buildBespokeServiceJsonLd(settings)} />
       <header className="max-w-3xl border-b border-border pb-8 sm:pb-10">
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">
           Custom Commissions

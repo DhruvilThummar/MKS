@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+} from "@/lib/seo";
 import { getSiteSettings } from "@/lib/settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About",
   description:
     "Discover the design philosophy, craftsmanship, and honest materials behind MKS Fine Jewelry.",
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+  imageUrl: "/images/preview/atelier-craft.jpg",
+  imageAlt: "MKS Fine Jewelry design studio",
+});
 
 export default async function AboutPage() {
   const settings = await getSiteSettings();
@@ -22,6 +28,15 @@ export default async function AboutPage() {
           { name: "Home", path: "/" },
           { name: "About", path: "/about" },
         ])}
+      />
+      <JsonLd
+        data={buildWebPageJsonLd({
+          type: "AboutPage",
+          name: "About MKS Fine Jewelry",
+          description:
+            "Discover the design philosophy, craftsmanship, and honest materials behind MKS Fine Jewelry.",
+          path: "/about",
+        })}
       />
       <header className="max-w-3xl border-b border-border pb-8 sm:pb-10">
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-text-muted">

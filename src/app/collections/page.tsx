@@ -4,15 +4,26 @@ import Link from "next/link";
 import { Arrow } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { getPublishedCollections } from "@/lib/catalog-data";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import { getSiteSettings } from "@/lib/settings";
 
-export const metadata: Metadata = {
-  title: "Collections",
-  description: "Explore MKS Fine Jewelry collections.",
-  alternates: {
-    canonical: "/collections",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [collections, settings] = await Promise.all([
+    getPublishedCollections(),
+    getSiteSettings(),
+  ]);
+  const leadCollection = collections.find((c) => c.bannerUrl) ?? collections[0];
+
+  return buildPageMetadata({
+    title: "Collections",
+    description:
+      "Explore curated fine jewelry edits and seasonal collections crafted by MKS Fine Jewelry.",
+    path: "/collections",
+    imageUrl: leadCollection?.bannerUrl || undefined,
+    imageAlt: leadCollection?.name || "MKS Fine Jewelry Collections",
+    brandName: settings.brandName,
+  });
+}
 
 export default async function CollectionsPage() {
   const collections = await getPublishedCollections();

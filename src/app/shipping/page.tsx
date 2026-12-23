@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalArrow } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Shipping & Buying on Etsy",
   description:
     "How checkout, shipping, duties, VAT, and tracking are handled securely through MKS Fine Jewelry's official Etsy store.",
-  alternates: { canonical: "/shipping" },
-};
+  path: "/shipping",
+});
 
 export default async function ShippingPage() {
   const settings = await getSiteSettings();
