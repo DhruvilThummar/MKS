@@ -24,6 +24,39 @@ export const siteImageUrlSchema = z
     "Image URL must be a relative /images or /uploads path, or an https:// URL.",
   );
 
+export const socialPlatformSchema = z.enum([
+  "instagram",
+  "pinterest",
+  "facebook",
+  "tiktok",
+  "youtube",
+  "x",
+  "threads",
+  "linkedin",
+  "whatsapp",
+  "etsy",
+  "custom",
+]);
+
+export const socialLinkSchema = z.object({
+  id: z.string().min(1).max(60),
+  platform: socialPlatformSchema,
+  label: z.string().min(1).max(60),
+  handle: z.string().max(80),
+  url: z
+    .string()
+    .max(500)
+    .refine(
+      (value) =>
+        value === "" ||
+        value.startsWith("https://") ||
+        value.startsWith("http://") ||
+        value.startsWith("mailto:"),
+      "Social URL must start with https://, http://, or mailto:.",
+    ),
+  enabled: z.boolean(),
+});
+
 export const instagramImageSchema = z.object({
   url: siteImageUrlSchema,
   alt: z.string().min(1).max(200),
@@ -92,6 +125,7 @@ export const siteSettingsSchema = z.object({
   allowEtsyMe: z.boolean(),
   instagramHandle: z.string().max(80),
   instagramUrl: z.string().url().or(z.literal("")),
+  socialLinks: z.array(socialLinkSchema).max(16),
   instagramImages: z.array(instagramImageSchema).max(12),
   bespokeResponseTime: z.string().min(1).max(120),
   defaultCurrency: z.enum(["EUR", "GBP"]),
@@ -119,6 +153,8 @@ export const siteSettingsSchema = z.object({
 });
 
 export type ClaimEntry = z.infer<typeof claimSchema>;
+export type SocialPlatform = z.infer<typeof socialPlatformSchema>;
+export type SocialLink = z.infer<typeof socialLinkSchema>;
 export type HeroSlideConfig = z.infer<typeof heroSlideSchema>;
 export type HomeSectionsConfig = z.infer<typeof homeSectionsSchema>;
 export type ShopTheLookHotspot = z.infer<typeof shopTheLookHotspotSchema>;
@@ -146,10 +182,23 @@ function mergeWithDefaultSettings(raw: Partial<SiteSettings> | null | undefined)
       ? raw.heroSlides
       : [fallbackFirstSlide, ...DEFAULT_SITE_SETTINGS.heroSlides.slice(1)];
 
+  const mergedSocialLinks: SocialLink[] = Array.isArray(raw.socialLinks)
+    ? raw.socialLinks
+    : DEFAULT_SITE_SETTINGS.socialLinks.map((entry) =>
+        entry.platform === "instagram"
+          ? {
+              ...entry,
+              handle: raw.instagramHandle || entry.handle,
+              url: raw.instagramUrl ?? entry.url,
+            }
+          : entry,
+      );
+
   return {
     ...DEFAULT_SITE_SETTINGS,
     ...raw,
     heroSlides: mergedSlides,
+    socialLinks: mergedSocialLinks,
     standardsBar:
       Array.isArray(raw.standardsBar) && raw.standardsBar.length > 0
         ? raw.standardsBar
@@ -179,6 +228,36 @@ function mergeWithDefaultSettings(raw: Partial<SiteSettings> | null | undefined)
     instagramImages: Array.isArray(raw.instagramImages)
       ? raw.instagramImages
       : DEFAULT_SITE_SETTINGS.instagramImages,
+  };
+}
+
+export function getActiveSocialLinks(settings: SiteSettings): SocialLink[] {
+  const fromList = (settings.socialLinks ?? []).filter(
+    (link) => link.enabled && link.url.trim().length > 0,
+  );
+  if (fromList.length > 0) return fromList;
+  if (settings.instagramUrl) {
+    return [
+      {
+        id: "social-instagram-fallback",
+        platform: "instagram",
+        label: "Instagram",
+        handle: settings.instagramHandle || "@mksfinejewelry",
+        url: settings.instagramUrl,
+        enabled: true,
+      },
+    ];
+  }
+  return [];
+}
+
+export function syncSocialAndLegacySettings(settings: SiteSettings): SiteSettings {
+  const igEntry = settings.socialLinks.find((item) => item.platform === "instagram");
+  if (!igEntry) return settings;
+  return {
+    ...settings,
+    instagramUrl: igEntry.enabled && igEntry.url ? igEntry.url : settings.instagramUrl,
+    instagramHandle: igEntry.handle || settings.instagramHandle,
   };
 }
 

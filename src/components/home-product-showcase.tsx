@@ -73,9 +73,15 @@ export function HomeProductShowcase({
     if (!track) return;
 
     updateScrollMetrics();
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(updateScrollMetrics)
+        : null;
+    observer?.observe(track);
     track.addEventListener("scroll", updateScrollMetrics, { passive: true });
     window.addEventListener("resize", updateScrollMetrics);
     return () => {
+      observer?.disconnect();
       track.removeEventListener("scroll", updateScrollMetrics);
       window.removeEventListener("resize", updateScrollMetrics);
     };
@@ -227,7 +233,7 @@ export function HomeProductShowcase({
               onClick={() => scrollCarousel("prev")}
               disabled={!scrollState.canPrev}
               aria-label="Previous pieces"
-              className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
             >
               <Arrow className="size-3.5 rotate-180" />
             </button>
@@ -236,7 +242,7 @@ export function HomeProductShowcase({
               onClick={() => scrollCarousel("next")}
               disabled={!scrollState.canNext}
               aria-label="Next pieces"
-              className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
             >
               <Arrow className="size-3.5" />
             </button>

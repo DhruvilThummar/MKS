@@ -11,6 +11,7 @@ import {
 import type { CategoryDTO, CollectionDTO } from "@/data/catalog";
 import type { HeroSlideConfig } from "@/lib/settings";
 import { AdminImageField } from "./admin-image-field";
+import { SocialLinksEditor } from "./social-links-editor";
 
 const inputClass = "mt-1 min-h-9 w-full border border-border bg-bg px-3 text-sm";
 
@@ -702,13 +703,40 @@ export function MediaManager({
             ))}
           </div>
         </div>
+
+        {/* 4. Social Media Channels (Pinterest, Facebook, Instagram & More) */}
+        <div className="space-y-4 border-t border-border pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-serif text-xl">
+                4. Social Media Channels ({(form.socialLinks ?? []).length} configured)
+              </h3>
+              <p className="text-xs text-text-muted">
+                Add Pinterest, Facebook, Instagram, TikTok, YouTube, X, Threads, WhatsApp, or any custom channel. Active links appear on the homepage community hub, footer, and contact page.
+              </p>
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="min-h-9 bg-text px-5 text-xs font-medium uppercase tracking-[0.1em] text-white disabled:opacity-50"
+            >
+              {saving ? "Saving..." : "Save Homepage Studio"}
+            </button>
+          </div>
+          <SocialLinksEditor
+            links={form.socialLinks ?? []}
+            onChange={(nextLinks) =>
+              setForm((prev) => ({ ...prev, socialLinks: nextLinks }))
+            }
+          />
+        </div>
       </form>
 
-      {/* 4. Category Images */}
+      {/* 5. Category Images */}
       <section className="space-y-4 border border-border bg-bg p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
           <div>
-            <h2 className="font-serif text-2xl">4. Category Carousel Images</h2>
+            <h2 className="font-serif text-2xl">5. Category Carousel Images</h2>
             <p className="text-xs text-text-muted">
               Update the photo for each catalog category card.
             </p>

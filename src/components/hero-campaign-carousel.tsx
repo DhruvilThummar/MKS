@@ -41,6 +41,14 @@ export function HeroCampaignCarousel({
     [total],
   );
 
+  const stepSlide = useCallback(
+    (delta: number) => {
+      if (total <= 1) return;
+      setActiveIndex((prev) => (((prev + delta) % total) + total) % total);
+    },
+    [total],
+  );
+
   useEffect(() => {
     if (total <= 1 || paused) return;
     if (
@@ -70,8 +78,8 @@ export function HeroCampaignCarousel({
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       onKeyDown={(event) => {
-        if (event.key === "ArrowRight") goToSlide(activeIndex + 1);
-        if (event.key === "ArrowLeft") goToSlide(activeIndex - 1);
+        if (event.key === "ArrowRight") stepSlide(1);
+        if (event.key === "ArrowLeft") stepSlide(-1);
       }}
       onTouchStart={(event) => {
         touchStartXRef.current = event.touches[0]?.clientX ?? null;
@@ -83,7 +91,7 @@ export function HeroCampaignCarousel({
         if (startX === null || endX === null) return;
         const delta = startX - endX;
         if (Math.abs(delta) > 45) {
-          goToSlide(delta > 0 ? activeIndex + 1 : activeIndex - 1);
+          stepSlide(delta > 0 ? 1 : -1);
         }
       }}
       className="mks-hero-fullscreen relative isolate flex items-end overflow-hidden bg-text"
@@ -139,20 +147,20 @@ export function HeroCampaignCarousel({
 
       {/* Side carousel arrows on tablet/desktop */}
       {total > 1 && (
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 hidden -translate-y-1/2 justify-between px-4 sm:flex lg:px-8">
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-30 hidden -translate-y-1/2 justify-between px-4 sm:flex lg:px-8">
           <button
             type="button"
-            onClick={() => goToSlide(activeIndex - 1)}
+            onClick={() => stepSlide(-1)}
             aria-label="Previous campaign slide"
-            className="pointer-events-auto inline-flex size-10 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white backdrop-blur-sm transition-all hover:border-white hover:bg-black/45"
+            className="pointer-events-auto inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/35 text-white backdrop-blur-sm transition-all hover:scale-105 hover:border-white hover:bg-black/60 active:scale-95"
           >
             <Arrow className="size-4 rotate-180" />
           </button>
           <button
             type="button"
-            onClick={() => goToSlide(activeIndex + 1)}
+            onClick={() => stepSlide(1)}
             aria-label="Next campaign slide"
-            className="pointer-events-auto inline-flex size-10 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white backdrop-blur-sm transition-all hover:border-white hover:bg-black/45"
+            className="pointer-events-auto inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/35 text-white backdrop-blur-sm transition-all hover:scale-105 hover:border-white hover:bg-black/60 active:scale-95"
           >
             <Arrow className="size-4" />
           </button>
@@ -160,8 +168,8 @@ export function HeroCampaignCarousel({
       )}
 
       {/* Hero foreground typography, CTAs & carousel slide progress controls */}
-      <div className="relative z-20 mx-auto w-full max-w-[1380px] px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-20 text-white sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 lg:pb-14 lg:pt-32">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="pointer-events-none relative z-20 mx-auto w-full max-w-[1380px] px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-20 text-white sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 lg:pb-14 lg:pt-32">
+        <div className="pointer-events-auto flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div key={activeSlide.id} className="mks-window-enter max-w-xl">
             <p
               data-gsap="hero-item"
@@ -172,7 +180,7 @@ export function HeroCampaignCarousel({
 
             <h1
               data-gsap="hero-item"
-              className="mt-2.5 font-serif text-[clamp(1.9rem,5.5vw,4.5rem)] font-normal leading-[1.03] tracking-[-0.02em] text-white sm:mt-4 sm:leading-[0.98]"
+              className="mt-2.5 font-serif text-[clamp(2.2rem,6vw,4.85rem)] font-normal leading-[1.0] tracking-[-0.02em] text-white sm:mt-4 sm:leading-[0.96]"
             >
               {activeSlide.headline}
             </h1>
@@ -251,17 +259,17 @@ export function HeroCampaignCarousel({
               <div className="flex items-center gap-1.5 sm:hidden">
                 <button
                   type="button"
-                  onClick={() => goToSlide(activeIndex - 1)}
+                  onClick={() => stepSlide(-1)}
                   aria-label="Previous slide"
-                  className="inline-flex size-8 items-center justify-center rounded-full border border-white/40 bg-black/25 text-white backdrop-blur-sm"
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/30 text-white backdrop-blur-sm active:scale-95"
                 >
                   <Arrow className="size-3.5 rotate-180" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => goToSlide(activeIndex + 1)}
+                  onClick={() => stepSlide(1)}
                   aria-label="Next slide"
-                  className="inline-flex size-8 items-center justify-center rounded-full border border-white/40 bg-black/25 text-white backdrop-blur-sm"
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/30 text-white backdrop-blur-sm active:scale-95"
                 >
                   <Arrow className="size-3.5" />
                 </button>

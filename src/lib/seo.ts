@@ -1,16 +1,24 @@
 import type { FaqCategoryDTO, Product } from "@/data/catalog";
 import { type CurrencyCode, resolveProductPrice } from "@/lib/currency";
 import { getSiteUrl } from "@/lib/env";
-import type { SiteSettings } from "@/lib/settings";
+import { getActiveSocialLinks, type SiteSettings } from "@/lib/settings";
 
 export function buildOrganizationJsonLd(settings: SiteSettings) {
   const siteUrl = getSiteUrl();
-  const sameAs = [settings.instagramUrl, settings.etsyShopUrl].filter(Boolean);
+  const sameAs = Array.from(
+    new Set(
+      [
+        ...getActiveSocialLinks(settings).map((s) => s.url),
+        settings.etsyShopUrl,
+      ].filter(Boolean),
+    ),
+  );
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: settings.brandName,
     url: siteUrl,
+    logo: `${siteUrl}/images/mks-logo-dark.png`,
     ...(settings.contactEmail ? { email: settings.contactEmail } : {}),
     ...(sameAs.length ? { sameAs } : {}),
   };

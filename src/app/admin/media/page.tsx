@@ -37,6 +37,7 @@ async function AdminMediaContent() {
           standardsBar: settings.standardsBar,
           homeSections: settings.homeSections,
           instagramImages: settings.instagramImages,
+          socialLinks: settings.socialLinks,
         }}
         categories={categories}
         collections={collections}

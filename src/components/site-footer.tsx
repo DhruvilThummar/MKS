@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { INDICATIVE_PRICE_NOTE } from "@/lib/currency";
-import type { SiteSettings } from "@/lib/settings";
+import { getActiveSocialLinks, type SiteSettings } from "@/lib/settings";
 import { ExternalArrow } from "./icons";
+import { MksBrandLogo } from "./mks-brand-logo";
+import { SocialIcon } from "./social-icons";
 
 export function SiteFooter({
   settings,
@@ -27,27 +29,29 @@ export function SiteFooter({
     <footer className="border-t border-border bg-bg">
       <div className="mx-auto grid max-w-[1380px] gap-9 px-5 py-12 sm:px-6 sm:py-16 md:grid-cols-4 md:gap-10 lg:px-10 lg:py-20">
         <div className="md:col-span-2">
-          <Link href="/" className="inline-flex flex-col">
-            <span className="font-serif text-2xl tracking-[0.22em] sm:text-3xl">MKS</span>
-            <span className="mt-1 text-[10px] uppercase tracking-[0.24em] text-text-muted">
-              Fine Jewelry
-            </span>
+          <Link href="/" className="inline-flex items-center transition-opacity hover:opacity-85" aria-label={`${settings.brandName} home`}>
+            <MksBrandLogo variant="dark" size="footer" brandName={settings.brandName} />
           </Link>
           <p className="mt-4 max-w-md text-sm leading-6 text-text-muted sm:mt-5">
             {settings.supportingLine}
           </p>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm sm:mt-5">
-            {settings.instagramUrl && (
+            {getActiveSocialLinks(settings).map((social) => (
               <a
-                href={settings.instagramUrl}
+                key={social.id}
+                href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center gap-1.5 underline decoration-border underline-offset-4 hover:decoration-text"
               >
-                Instagram ({settings.instagramHandle || "@mksfinejewelry"})
+                <SocialIcon platform={social.platform} className="size-4 text-text-muted" />
+                <span>
+                  {social.label}
+                  {social.handle ? ` (${social.handle})` : ""}
+                </span>
                 <ExternalArrow />
               </a>
-            )}
+            ))}
             {settings.etsyShopUrl && (
               <a
                 href={settings.etsyShopUrl}

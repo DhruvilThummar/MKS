@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { MksBrandLogo } from "../mks-brand-logo";
 
 type Step = "password" | "mfa_verify" | "mfa_enroll";
 
@@ -145,9 +146,9 @@ function LoginFormInner({
 
   return (
     <div className="w-full border border-border bg-bg p-8">
-      <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
-        MKS Fine Jewelry
-      </p>
+      <div className="mb-3">
+        <MksBrandLogo variant="dark" size="login" />
+      </div>
       <h1 className="mt-2 font-serif text-4xl">Admin Sign In</h1>
 
       {!supabaseEnabled && (

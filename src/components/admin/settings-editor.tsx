@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { saveSettingsAction } from "@/app/admin/actions";
 import type { SiteSettings } from "@/lib/settings";
+import { SocialLinksEditor } from "./social-links-editor";
 
 const fieldClass =
   "mt-1.5 min-h-10 w-full border border-border bg-bg px-3 py-2 text-sm text-text";
@@ -323,6 +324,21 @@ export function SettingsEditor({ initial }: { initial: SiteSettings }) {
             </div>
           </div>
         ))}
+      </section>
+
+      <section className="space-y-4 border border-border bg-bg p-6 text-xs">
+        <div>
+          <h2 className="font-serif text-2xl">
+            Social Media Channels ({form.socialLinks.length})
+          </h2>
+          <p className="mt-1 text-text-muted">
+            Manage Pinterest, Facebook, Instagram, TikTok, YouTube, WhatsApp, and any custom social links displayed across your homepage, footer, and contact page.
+          </p>
+        </div>
+        <SocialLinksEditor
+          links={form.socialLinks}
+          onChange={(nextLinks) => setForm({ ...form, socialLinks: nextLinks })}
+        />
       </section>
 
       <section className="space-y-4 border border-border bg-bg p-6 text-xs">

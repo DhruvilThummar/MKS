@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import { useCurrency } from "./currency-context";
 import { CloseIcon, MenuIcon, SearchIcon } from "./icons";
+import { MksBrandLogo } from "./mks-brand-logo";
 
 const leftLinks = [
   ["Shop All", "/shop"],
@@ -127,22 +128,18 @@ export function SiteHeader({ brandName = "MKS Fine Jewelry" }: { brandName?: str
           </nav>
         </div>
 
-        {/* Centered Maison Wordmark */}
+        {/* Centered Maison Logo */}
         <Link
           href="/"
-          className="flex flex-col items-center justify-center text-center"
+          className="flex items-center justify-center transition-opacity hover:opacity-85"
           aria-label={`${brandName} home`}
         >
-          <span className="font-serif text-[19px] leading-none tracking-[0.2em] min-[375px]:text-[22px] min-[375px]:tracking-[0.24em] sm:text-[30px] sm:tracking-[0.26em]">
-            MKS
-          </span>
-          <span
-            className={`mt-1 text-[7.5px] uppercase tracking-[0.2em] min-[375px]:text-[8px] min-[375px]:tracking-[0.24em] sm:text-[9px] sm:tracking-[0.28em] ${
-              isOverlay ? "text-white/80" : "text-text-muted"
-            }`}
-          >
-            Fine Jewelry
-          </span>
+          <MksBrandLogo
+            variant={isOverlay ? "light" : "dark"}
+            size="header"
+            brandName={brandName}
+            priority
+          />
         </Link>
 
         {/* Right Editorial Nav, Search & Currency */}

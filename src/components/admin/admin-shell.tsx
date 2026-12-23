@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { AdminSession } from "@/lib/admin-auth";
+import { MksBrandLogo } from "../mks-brand-logo";
 
 const navGroups = [
   {
@@ -71,11 +72,11 @@ export function AdminShell({
       <aside className="sticky top-0 z-30 border-b border-border bg-surface-alt px-4 py-3.5 sm:p-5 lg:static lg:flex lg:min-h-screen lg:flex-col lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between gap-3 lg:block lg:border-b lg:border-border lg:pb-4">
           <div className="min-w-0">
-            <Link href="/admin" className="font-serif text-xl tracking-[0.08em] sm:text-2xl">
-              MKS Studio
+            <Link href="/admin" className="inline-block transition-opacity hover:opacity-85">
+              <MksBrandLogo variant="dark" size="admin" />
             </Link>
-            <p className="mt-0.5 truncate text-[11px] text-text-muted sm:mt-1 sm:text-xs">
-              {session.email} · {session.role}
+            <p className="mt-1 truncate text-[11px] text-text-muted sm:text-xs">
+              Studio · {session.email} ({session.role})
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3 lg:mt-3 lg:flex lg:items-center lg:justify-between">

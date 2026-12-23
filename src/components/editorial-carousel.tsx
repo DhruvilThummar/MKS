@@ -59,9 +59,15 @@ export function EditorialCarousel({
     if (!track) return;
 
     updateMetrics();
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(updateMetrics)
+        : null;
+    observer?.observe(track);
     track.addEventListener("scroll", updateMetrics, { passive: true });
     window.addEventListener("resize", updateMetrics);
     return () => {
+      observer?.disconnect();
       track.removeEventListener("scroll", updateMetrics);
       window.removeEventListener("resize", updateMetrics);
     };
@@ -135,7 +141,7 @@ export function EditorialCarousel({
                 onClick={() => scrollByDirection("prev")}
                 disabled={!scrollState.canPrev}
                 aria-label={`Previous ${heading}`}
-                className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
+                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
               >
                 <Arrow className="size-3.5 rotate-180" />
               </button>
@@ -144,7 +150,7 @@ export function EditorialCarousel({
                 onClick={() => scrollByDirection("next")}
                 disabled={!scrollState.canNext}
                 aria-label={`Next ${heading}`}
-                className="inline-flex size-8 items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
+                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-bg text-text transition-all hover:border-text disabled:cursor-not-allowed disabled:opacity-35 sm:size-9"
               >
                 <Arrow className="size-3.5" />
               </button>

@@ -4,15 +4,16 @@ import { EditorialCarousel } from "@/components/editorial-carousel";
 import { GsapHomeEffects } from "@/components/gsap-motion";
 import { HeroCampaignCarousel } from "@/components/hero-campaign-carousel";
 import { HomeProductShowcase } from "@/components/home-product-showcase";
-import { Arrow } from "@/components/icons";
+import { Arrow, ExternalArrow } from "@/components/icons";
 import { ShopTheLook } from "@/components/shop-the-look";
+import { SocialIcon } from "@/components/social-icons";
 import {
   getPublishedCategories,
   getPublishedCollections,
   getPublishedProducts,
 } from "@/lib/catalog-data";
 import { isOptimizedImageSource } from "@/lib/image-utils";
-import { getSiteSettings } from "@/lib/settings";
+import { getActiveSocialLinks, getSiteSettings } from "@/lib/settings";
 
 export default async function Home() {
   const [{ products }, categories, collections, settings] = await Promise.all([
@@ -27,6 +28,7 @@ export default async function Home() {
   const trioCollections = featuredCollections.slice(2, 5);
   const approvedClaims = settings.claimsRegister.filter((c) => c.approved);
   const curatedInstagram = settings.instagramImages.slice(0, 12);
+  const activeSocialLinks = getActiveSocialLinks(settings);
   const { homeSections } = settings;
 
   const categoryTiles = [
@@ -238,7 +240,7 @@ export default async function Home() {
       )}
 
       {/* 7. MKS 101 · Craft, Etsy Checkout & Bespoke Guide */}
-      <section className="border-y border-border bg-surface-alt py-12 sm:py-16 lg:py-20">
+      <section className="border-y border-border bg-surface-alt py-12 sm:py-16">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <div data-gsap="reveal-up">
             <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-text-muted">
@@ -327,11 +329,47 @@ export default async function Home() {
               </Link>
             </div>
           )}
+
+          {activeSocialLinks.length > 0 && (
+            <div className="mt-8 flex flex-col gap-4 border-t border-border pt-6 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-7">
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-text-muted">
+                  Follow &amp; Connect
+                </p>
+                <p className="mt-1 text-sm text-text">
+                  Discover daily styling, pinboards, and new pieces across our official channels.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
+                {activeSocialLinks.map((social) => (
+                  <a
+                    key={social.id}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex min-h-10 items-center gap-2 border border-border bg-bg px-3.5 py-2 text-xs font-medium text-text transition-colors hover:border-text hover:bg-surface-alt"
+                  >
+                    <SocialIcon
+                      platform={social.platform}
+                      className="size-4 shrink-0 text-text-muted transition-colors group-hover:text-text"
+                    />
+                    <span>{social.label}</span>
+                    {social.handle && (
+                      <span className="hidden text-[11px] font-normal text-text-muted sm:inline">
+                        {social.handle}
+                      </span>
+                    )}
+                    <ExternalArrow className="size-3 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-text" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* 8. Community / Styled On You — Interactive Carousel */}
-      <section className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
+      <section className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
         <EditorialCarousel
           eyebrow={homeSections.instagramEyebrow}
           heading={settings.instagramHandle || "@mksfinejewelry"}

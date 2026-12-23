@@ -19,6 +19,8 @@ import {
   instagramImageSchema,
   shopTheLookSchema,
   siteSettingsSchema,
+  socialLinkSchema,
+  syncSocialAndLegacySettings,
   type ShopTheLookConfig,
   type SiteSettings,
 } from "@/lib/settings";
@@ -943,7 +945,7 @@ export async function saveSettingsAction(
     };
   }
 
-  await persistSiteSettings(parsed.data, {
+  await persistSiteSettings(syncSocialAndLegacySettings(parsed.data), {
     userId: session.userId,
     action: "UPDATE_SETTINGS",
     entityId: "site_settings",
@@ -951,7 +953,9 @@ export async function saveSettingsAction(
 
   updateTag("settings");
   revalidatePath("/");
+  revalidatePath("/contact");
   revalidatePath("/admin/settings");
+  revalidatePath("/admin/media");
   return { ok: true };
 }
 
@@ -992,6 +996,7 @@ const siteMediaPayloadSchema = z.object({
   standardsBar: z.array(z.string().min(1).max(120)).max(8),
   homeSections: homeSectionsSchema,
   instagramImages: z.array(instagramImageSchema).max(12),
+  socialLinks: z.array(socialLinkSchema).max(16).optional(),
 });
 
 export type SiteMediaPayload = z.infer<typeof siteMediaPayloadSchema>;
@@ -1011,7 +1016,7 @@ export async function saveSiteMediaAction(
 
   const currentSettings = await getSiteSettings();
   const leadSlide = parsed.data.heroSlides[0];
-  const mergedSettings: SiteSettings = {
+  const mergedSettings = syncSocialAndLegacySettings({
     ...currentSettings,
     heroSlides: parsed.data.heroSlides,
     standardsBar: parsed.data.standardsBar,
@@ -1021,7 +1026,10 @@ export async function saveSiteMediaAction(
     heroSecondaryImageUrl: leadSlide.secondaryImageUrl,
     heroSecondaryImageAlt: leadSlide.secondaryImageAlt,
     instagramImages: parsed.data.instagramImages,
-  };
+    ...(parsed.data.socialLinks !== undefined
+      ? { socialLinks: parsed.data.socialLinks }
+      : {}),
+  });
 
   await persistSiteSettings(mergedSettings, {
     userId: session.userId,
@@ -1031,11 +1039,13 @@ export async function saveSiteMediaAction(
       heroSlideCount: parsed.data.heroSlides.length,
       standardsCount: parsed.data.standardsBar.length,
       instagramCount: parsed.data.instagramImages.length,
+      socialCount: mergedSettings.socialLinks.length,
     },
   });
 
   updateTag("settings");
   revalidatePath("/");
+  revalidatePath("/contact");
   revalidatePath("/admin/media");
   revalidatePath("/admin/settings");
   return { ok: true };

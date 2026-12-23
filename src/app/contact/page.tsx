@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalArrow } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
+import { SocialIcon } from "@/components/social-icons";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
-import { getSiteSettings } from "@/lib/settings";
+import { getActiveSocialLinks, getSiteSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -83,7 +84,7 @@ export default async function ContactPage() {
           <p className="text-xs uppercase tracking-[0.12em] text-text-muted">
             Direct &amp; Social
           </p>
-          <h2 className="mt-3 font-serif text-3xl">Email &amp; Instagram</h2>
+          <h2 className="mt-3 font-serif text-3xl">Email &amp; Social</h2>
           <div className="mt-4 space-y-3 text-sm text-text-muted">
             {settings.contactEmail ? (
               <p>
@@ -98,20 +99,21 @@ export default async function ContactPage() {
             ) : (
               <p>Business contact email will be published once configured in Admin Settings.</p>
             )}
-            {settings.instagramUrl && (
-              <p>
-                Instagram:{" "}
+            {getActiveSocialLinks(settings).map((social) => (
+              <p key={social.id} className="flex items-center gap-2">
+                <SocialIcon platform={social.platform} className="size-4 text-text" />
+                <span>{social.label}:</span>
                 <a
-                  href={settings.instagramUrl}
+                  href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-text underline underline-offset-4"
                 >
-                  {settings.instagramHandle || "@mksfinejewelry"}
+                  {social.handle || social.label}
                   <ExternalArrow />
                 </a>
               </p>
-            )}
+            ))}
           </div>
         </div>
       </div>
