@@ -19,6 +19,9 @@ import { getSiteSettings } from "@/lib/settings";
 
 export async function generateStaticParams() {
   const collections = await getPublishedCollections();
+  if (collections.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
   return collections.map((collection) => ({ slug: collection.slug }));
 }
 
@@ -62,6 +65,9 @@ async function CollectionDetails({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === "__placeholder__") {
+    notFound();
+  }
   const [{ collection, products }, settings, fx] = await Promise.all([
     getCollectionDetails(slug),
     getSiteSettings(),

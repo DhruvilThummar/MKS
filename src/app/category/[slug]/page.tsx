@@ -19,6 +19,9 @@ import { getSiteSettings } from "@/lib/settings";
 
 export async function generateStaticParams() {
   const categories = await getPublishedCategories();
+  if (categories.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
   return categories.map((category) => ({ slug: category.slug }));
 }
 
@@ -62,6 +65,9 @@ async function CategoryDetails({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === "__placeholder__") {
+    notFound();
+  }
   const [{ category, products }, settings, fx] = await Promise.all([
     getCategoryDetails(slug),
     getSiteSettings(),

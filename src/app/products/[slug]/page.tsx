@@ -22,6 +22,9 @@ import { getSiteSettings } from "@/lib/settings";
 
 export async function generateStaticParams() {
   const { products } = await getPublishedProducts();
+  if (products.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
   return products.map((product) => ({ slug: product.slug }));
 }
 
@@ -32,8 +35,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ preview?: string }>;
 }): Promise<Metadata> {
-  const [{ slug }, query, settings, fx] = await Promise.all([
-    params,
+  const { slug } = await params;
+  if (slug === "__placeholder__") {
+    return {
+      title: "Product not found",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const [query, settings, fx] = await Promise.all([
     searchParams,
     getSiteSettings(),
     getEcbEurToGbpRate(),
@@ -101,8 +111,12 @@ async function ProductDetails({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ preview?: string }>;
 }) {
-  const [{ slug }, query, settings, fx, allCatalog] = await Promise.all([
-    params,
+  const { slug } = await params;
+  if (slug === "__placeholder__") {
+    notFound();
+  }
+
+  const [query, settings, fx, allCatalog] = await Promise.all([
     searchParams,
     getSiteSettings(),
     getEcbEurToGbpRate(),
