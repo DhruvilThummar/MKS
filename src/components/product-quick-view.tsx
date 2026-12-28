@@ -157,7 +157,7 @@ function QuickViewWelcomeDock({
   return (
     <aside
       aria-label="Return to recently viewed piece"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] flex items-center gap-2.5 border border-accent/60 bg-text px-3.5 py-2.5 text-bg shadow-[0_18px_45px_rgba(17,17,17,0.28)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-sm sm:gap-3 sm:px-4 sm:py-3"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] flex items-center gap-2 border border-accent/60 bg-text px-3 py-2 text-bg shadow-[0_18px_45px_rgba(17,17,17,0.28)] min-[375px]:gap-2.5 min-[375px]:px-3.5 min-[375px]:py-2.5 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-sm sm:gap-3 sm:px-4 sm:py-3"
     >
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-accent">
@@ -565,7 +565,7 @@ export function ProductQuickViewProvider({
               {recommended.length > 0 && (
                 <section
                   aria-label="Recommended MKS pieces"
-                  className="border-t border-border bg-surface-alt/80 px-5 py-6 sm:px-8 sm:py-8"
+                  className="border-t border-border bg-surface-alt/80 px-4 py-5 sm:px-8 sm:py-8"
                 >
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>
@@ -586,7 +586,7 @@ export function ProductQuickViewProvider({
                     </Link>
                   </div>
 
-                  <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                     {recommended.map((item) => {
                       const img = item.images?.[0];
                       const itemPrice = resolveProductPrice(

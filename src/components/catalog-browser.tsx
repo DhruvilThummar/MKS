@@ -381,7 +381,7 @@ export function CatalogBrowser({
         <>
           <div
             ref={gridRef}
-            className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-8 sm:mt-8 sm:gap-x-6 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-4"
+            className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 min-[375px]:gap-x-3.5 min-[375px]:gap-y-8 sm:mt-8 sm:gap-x-6 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-4"
           >
             {paged.items.map((product, index) => (
               <div key={product.slug} data-gsap="catalog-card">

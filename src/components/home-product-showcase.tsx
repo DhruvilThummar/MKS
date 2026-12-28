@@ -269,7 +269,7 @@ export function HomeProductShowcase({
             event.stopPropagation();
           }
         }}
-        className={`no-scrollbar mt-6 grid auto-cols-[64%] grid-flow-col gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory sm:mt-10 sm:auto-cols-[44%] sm:gap-4 md:auto-cols-[31%] lg:auto-cols-[23.6%] lg:gap-6 ${
+        className={`no-scrollbar mt-6 grid auto-cols-[72%] grid-flow-col gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory min-[380px]:auto-cols-[62%] sm:mt-10 sm:auto-cols-[44%] sm:gap-4 md:auto-cols-[31%] lg:auto-cols-[23.6%] lg:gap-6 ${
           isDragging ? "cursor-grabbing select-none snap-none" : "sm:cursor-grab"
         }`}
       >

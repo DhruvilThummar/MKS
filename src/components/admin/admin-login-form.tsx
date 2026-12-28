@@ -145,7 +145,7 @@ function LoginFormInner({
   }
 
   return (
-    <div className="w-full border border-border bg-bg p-8">
+    <div className="w-full border border-border bg-bg p-5 sm:p-8">
       <div className="mb-3">
         <MksBrandLogo variant="dark" size="login" />
       </div>

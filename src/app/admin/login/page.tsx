@@ -11,7 +11,7 @@ export default function AdminLoginPage() {
   const showDevHint = !supabaseEnabled && isUsingDefaultDevPassword();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md items-center px-6 py-16">
+    <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-10 sm:px-6 sm:py-16">
       <AdminLoginForm
         supabaseEnabled={supabaseEnabled}
         devHint={

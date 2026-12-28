@@ -1,10 +1,10 @@
 import Image from "next/image";
 
 const SIZE_CLASSES = {
-  header: "h-[22px] w-auto min-[390px]:h-[26px] sm:h-9",
-  footer: "h-9 w-auto sm:h-11",
+  header: "h-[18px] w-auto min-[360px]:h-[22px] min-[400px]:h-[26px] sm:h-9",
+  footer: "h-8 w-auto min-[375px]:h-9 sm:h-11",
   admin: "h-6 w-auto sm:h-7",
-  login: "h-8 w-auto sm:h-9",
+  login: "h-7 w-auto min-[375px]:h-8 sm:h-9",
 } as const;
 
 export function MksBrandLogo({

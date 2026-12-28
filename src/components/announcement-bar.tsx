@@ -49,7 +49,7 @@ export function AnnouncementBar({
 
   return (
     <div className="border-b border-accent/30 bg-text text-[11px] tracking-[0.06em] text-bg">
-      <div className="mx-auto flex min-h-9 max-w-[1280px] items-center justify-between gap-4 px-6 py-2 lg:px-10">
+      <div className="mx-auto flex min-h-9 max-w-[1380px] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-10">
         <p className="flex-1 text-center leading-5">
           <span>{text}</span>
           {linkText && linkHref && (

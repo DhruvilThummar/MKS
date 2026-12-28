@@ -68,7 +68,7 @@ export default async function ContactPage() {
           </Link>
         </div>
 
-        <div className="border border-border bg-surface-alt p-7">
+        <div className="border border-border bg-surface-alt p-5 sm:p-7">
           <p className="text-xs uppercase tracking-[0.12em] text-text-muted">
             Orders &amp; Shipping
           </p>
@@ -93,7 +93,7 @@ export default async function ContactPage() {
           )}
         </div>
 
-        <div className="border border-border bg-surface-alt p-7">
+        <div className="border border-border bg-surface-alt p-5 sm:p-7">
           <p className="text-xs uppercase tracking-[0.12em] text-text-muted">
             Direct &amp; Social
           </p>

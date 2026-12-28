@@ -168,8 +168,8 @@ export function HeroCampaignCarousel({
       )}
 
       {/* Hero foreground typography, CTAs & carousel slide progress controls */}
-      <div className="pointer-events-none relative z-20 mx-auto w-full max-w-[1380px] px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-20 text-white sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 lg:pb-14 lg:pt-32">
-        <div className="pointer-events-auto flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="pointer-events-none relative z-20 mx-auto w-full max-w-[1380px] px-4 pb-[max(1.35rem,env(safe-area-inset-bottom))] pt-20 text-white sm:px-6 sm:pb-10 sm:pt-24 lg:px-10 lg:pb-14 lg:pt-28">
+        <div className="pointer-events-auto flex flex-col gap-5 sm:gap-6 md:flex-row md:items-end md:justify-between">
           <div key={activeSlide.id} className="mks-window-enter max-w-xl">
             <p
               data-gsap="hero-item"
@@ -180,7 +180,7 @@ export function HeroCampaignCarousel({
 
             <h1
               data-gsap="hero-item"
-              className="mt-2.5 font-serif text-[clamp(1.85rem,5vw,4.15rem)] font-normal leading-[1.06] tracking-[-0.015em] text-white sm:mt-4 sm:leading-[1.02]"
+              className="mt-2.5 font-serif text-[clamp(2.15rem,5.8vw,4.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-white sm:mt-4 sm:leading-[0.98]"
             >
               {activeSlide.headline}
             </h1>
@@ -194,7 +194,7 @@ export function HeroCampaignCarousel({
 
             <div
               data-gsap="hero-item"
-              className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4"
+              className="mt-5 grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4"
             >
               <Link
                 href={activeSlide.ctaHref}
@@ -214,9 +214,9 @@ export function HeroCampaignCarousel({
 
           {/* Slide progress indicators + mobile arrow fallback */}
           {total > 1 && (
-            <div className="flex items-center justify-between gap-4 md:flex-col md:items-end">
+            <div className="flex flex-wrap items-center justify-between gap-3 md:flex-col md:items-end md:gap-4">
               <div
-                className="flex items-center gap-2"
+                className="flex flex-wrap items-center gap-x-2 gap-y-1.5"
                 role="tablist"
                 aria-label="Hero campaign slides"
               >
@@ -241,7 +241,7 @@ export function HeroCampaignCarousel({
                       >
                         0{index + 1}
                       </span>
-                      <span className="relative h-[2px] w-10 overflow-hidden bg-white/30 sm:w-12">
+                      <span className="relative h-[2px] w-7 overflow-hidden bg-white/30 min-[375px]:w-9 sm:w-12">
                         {selected && (
                           <span
                             key={`bar-${activeIndex}-${paused ? "p" : "r"}`}

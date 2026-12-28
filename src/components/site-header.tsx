@@ -91,7 +91,7 @@ export function SiteHeader({ brandName = "MKS Fine Jewelry" }: { brandName?: str
           : "border-b border-border/80 bg-bg/95 text-text backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto grid h-16 max-w-[1380px] grid-cols-[auto_1fr_auto] items-center gap-2 px-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:h-20 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-10">
+      <div className="mx-auto grid h-16 max-w-[1380px] grid-cols-[auto_1fr_auto] items-center gap-1.5 px-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] min-[375px]:gap-2 min-[375px]:px-4 sm:h-20 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-10">
         {/* Left Category & Shop Nav */}
         <div className="flex items-center">
           <button
@@ -143,7 +143,7 @@ export function SiteHeader({ brandName = "MKS Fine Jewelry" }: { brandName?: str
         </Link>
 
         {/* Right Editorial Nav, Search & Currency */}
-        <div className="flex items-center justify-end gap-1 min-[375px]:gap-2 sm:gap-4 xl:gap-6">
+        <div className="flex items-center justify-end gap-0.5 min-[375px]:gap-1.5 sm:gap-4 xl:gap-6">
           <nav className="hidden items-center gap-6 xl:gap-7 lg:flex" aria-label="Secondary navigation">
             {rightLinks.map(([label, href]) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -174,7 +174,7 @@ export function SiteHeader({ brandName = "MKS Fine Jewelry" }: { brandName?: str
             }}
             aria-expanded={searchOpen}
             aria-label={searchOpen ? "Close catalog search" : "Search jewelry"}
-            className="inline-flex size-9 items-center justify-center transition-opacity hover:opacity-75 sm:size-10"
+            className="inline-flex size-8 items-center justify-center transition-opacity hover:opacity-75 min-[375px]:size-9 sm:size-10"
           >
             {searchOpen ? <CloseIcon className="size-4" /> : <SearchIcon className="size-4" />}
           </button>
@@ -183,7 +183,7 @@ export function SiteHeader({ brandName = "MKS Fine Jewelry" }: { brandName?: str
             <span className="sr-only">Currency</span>
             <select
               aria-label="Display currency"
-              className={`h-8 border bg-transparent px-2 text-[10px] font-medium uppercase tracking-[0.12em] transition-colors sm:h-9 sm:px-2.5 sm:text-[11px] ${
+              className={`h-8 border bg-transparent px-1.5 text-[10px] font-medium uppercase tracking-[0.1em] transition-colors min-[375px]:px-2 sm:h-9 sm:px-2.5 sm:text-[11px] sm:tracking-[0.12em] ${
                 isOverlay
                   ? "border-white/40 text-white hover:border-white"
                   : "border-border/80 text-text hover:border-text"
@@ -232,7 +232,7 @@ export function SiteHeader({ brandName = "MKS Fine Jewelry" }: { brandName?: str
       {open && (
         <nav
           id="mobile-menu"
-          className="max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-border bg-bg px-5 pb-6 pt-5 text-text shadow-[0_24px_60px_rgba(17,17,17,0.16)] lg:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-bg px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 text-text shadow-[0_24px_60px_rgba(17,17,17,0.16)] sm:px-6 lg:hidden"
           aria-label="Mobile navigation"
         >
           <form

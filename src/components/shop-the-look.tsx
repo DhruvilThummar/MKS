@@ -102,7 +102,7 @@ export function ShopTheLook({
               >
                 <span
                   aria-hidden="true"
-                  className={`relative flex size-6 items-center justify-center rounded-full bg-transparent text-[10px] font-semibold transition-all before:absolute before:-inset-2 before:content-[''] [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] sm:size-8 sm:text-xs ${
+                  className={`relative flex size-6 items-center justify-center rounded-full bg-transparent text-[10px] font-semibold transition-all before:absolute before:-inset-2 before:content-[''] [text-shadow:0_1px_4px_rgba(0,0,0,0.9)] min-[375px]:size-7 sm:size-8 sm:text-xs ${
                     selected
                       ? "border-2 border-accent text-white ring-1 ring-white/85"
                       : "border-[1.5px] border-white/95 text-white hover:border-accent"
@@ -114,7 +114,7 @@ export function ShopTheLook({
             );
           })}
 
-          <div className="pointer-events-none absolute bottom-3 left-3 bg-bg/90 px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-[0.14em] text-text backdrop-blur-sm sm:bottom-4 sm:left-4 sm:px-3.5 sm:py-2 sm:text-[10px] sm:tracking-[0.16em]">
+          <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] bg-bg/90 px-2.5 py-1.5 text-[9px] font-medium uppercase tracking-[0.12em] text-text backdrop-blur-sm sm:bottom-4 sm:left-4 sm:px-3.5 sm:py-2 sm:text-[10px] sm:tracking-[0.16em]">
             Select a numbered pin to explore the stack
           </div>
         </div>
@@ -138,9 +138,9 @@ export function ShopTheLook({
           {/* Highlighted piece card */}
           <div
             ref={cardRef}
-            className="mt-5 flex items-center gap-3.5 border border-border bg-bg p-3 sm:mt-7 sm:gap-4 sm:p-4"
+            className="mt-5 flex items-center gap-3 border border-border bg-bg p-3 sm:mt-7 sm:gap-4 sm:p-4"
           >
-            <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden bg-surface-alt sm:w-24">
+            <div className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden bg-surface-alt min-[375px]:w-20 sm:w-24">
               {activeEntry.product.images?.[0] ? (
                 <Image
                   src={activeEntry.product.images[0].url}

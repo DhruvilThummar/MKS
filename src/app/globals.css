@@ -27,7 +27,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  letter-spacing: -0.004em;
+  letter-spacing: 0.005em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -39,7 +39,7 @@ h4,
 .font-serif {
   font-feature-settings: "kern" 1, "liga" 1;
   font-optical-sizing: auto;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .font-script {
@@ -66,6 +66,12 @@ h4,
 @supports (min-height: 100dvh) {
   .mks-hero-fullscreen {
     min-height: 100dvh;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 1120px) {
+  .mks-hero-fullscreen {
+    max-height: 1040px;
   }
 }
 

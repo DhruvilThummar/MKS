@@ -49,8 +49,8 @@ export default async function BespokePage() {
         </a>
       </header>
 
-      <section className="grid gap-6 border-b border-border py-10 sm:gap-8 sm:py-14 md:grid-cols-4">
-        <div>
+      <section className="grid gap-5 border-b border-border py-10 sm:grid-cols-2 sm:gap-6 sm:py-14 lg:grid-cols-4 lg:gap-8">
+        <div className="sm:col-span-2 lg:col-span-1">
           <p className="text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
             The Process
           </p>

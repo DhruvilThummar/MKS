@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cacheLife } from "next/cache";
-import { Allura, Marcellus, Montserrat } from "next/font/google";
+import { Allura, EB_Garamond, Jost } from "next/font/google";
 import { Suspense } from "react";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { CookieBanner } from "@/components/cookie-banner";
@@ -22,7 +22,7 @@ import {
 import { getSiteSettings } from "@/lib/settings";
 import "./globals.css";
 
-const montserrat = Montserrat({
+const jost = Jost({
   variable: "--font-body",
   subsets: ["latin"],
   weight: "variable",
@@ -30,10 +30,11 @@ const montserrat = Montserrat({
   preload: false,
 });
 
-const marcellus = Marcellus({
+const ebGaramond = EB_Garamond({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: "400",
+  weight: "variable",
+  style: ["normal", "italic"],
   display: "swap",
   preload: false,
 });
@@ -125,7 +126,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${marcellus.variable} ${allura.variable} h-full antialiased`}
+      className={`${jost.variable} ${ebGaramond.variable} ${allura.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col overflow-x-clip font-sans">
         <JsonLd data={buildOrganizationJsonLd(settings)} />

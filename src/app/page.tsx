@@ -112,7 +112,11 @@ export default async function Home() {
           heading={homeSections.categoriesHeading}
           actionLabel={homeSections.categoriesLinkLabel}
           actionHref="/shop"
-          trackClassName="mt-6 auto-cols-[46%] gap-3.5 sm:mt-8 sm:auto-cols-[31%] sm:gap-4 md:auto-cols-[24%] lg:grid-flow-row lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:pb-0"
+          trackClassName={`mt-6 auto-cols-[46%] gap-3.5 min-[480px]:auto-cols-[38%] sm:mt-8 sm:auto-cols-[30%] sm:gap-4 md:auto-cols-[23%] ${
+            categoryTiles.length > 6
+              ? "lg:auto-cols-[15.5%] lg:gap-5"
+              : "lg:grid-flow-row lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:pb-0"
+          }`}
         >
           {categoryTiles.map((tile) => (
             <Link
@@ -169,7 +173,7 @@ export default async function Home() {
                 key={collection.slug}
                 href={`/collections/${collection.slug}`}
                 data-gsap="parallax-wrap"
-                className="group relative flex aspect-[4/4.2] items-end overflow-hidden bg-surface-alt sm:aspect-[4/4.4] lg:aspect-[1/1]"
+                className="group relative flex aspect-[4/4.2] items-end overflow-hidden bg-surface-alt sm:aspect-[4/4.4] lg:aspect-[5/4] xl:aspect-[4/3]"
               >
                 <div data-gsap="parallax-media" className="absolute inset-0">
                   {collection.bannerUrl ? (
@@ -191,7 +195,7 @@ export default async function Home() {
                 />
                 <div
                   data-gsap="reveal-up"
-                  className="relative z-10 w-full p-5 text-white sm:p-12"
+                  className="relative z-10 w-full p-5 text-white sm:p-8 lg:p-12"
                 >
                   <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/80">
                     Iconic Edit
@@ -223,7 +227,7 @@ export default async function Home() {
             heading={homeSections.storiesHeading}
             actionLabel="View all collections"
             actionHref="/collections"
-            trackClassName="mt-7 auto-cols-[82%] gap-4 sm:mt-10 sm:auto-cols-[48%] md:grid-flow-row md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0"
+            trackClassName="mt-7 auto-cols-[84%] gap-4 min-[480px]:auto-cols-[64%] sm:mt-10 sm:auto-cols-[48%] md:grid-flow-row md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0"
           >
             {trioCollections.map((collection) => (
               <Link
