@@ -48,27 +48,11 @@ export default async function Home() {
   const activeSocialLinks = getActiveSocialLinks(settings);
   const { homeSections } = settings;
 
-  const categoryTiles = [
-    ...categories.map((cat) => ({
-      name: cat.name,
-      href: `/category/${cat.slug}`,
-      imageUrl: cat.imageUrl,
-    })),
-    {
-      name: homeSections.bespokeTileLabel,
-      href: "/bespoke",
-      imageUrl: homeSections.bespokeTileImageUrl,
-    },
-  ];
-
-  const previewInstagramTiles = [
-    { url: "/images/preview/hero-lookbook.jpg", alt: "Editorial gold jewelry lookbook" },
-    { url: "/images/preview/signet-ring.jpg", alt: "Sculpted 18k gold signet ring on travertine" },
-    { url: "/images/preview/solitaire-necklace.jpg", alt: "Solitaire diamond pendant necklace on cream linen" },
-    { url: "/images/preview/diamond-drop-earrings.jpg", alt: "Diamond drop earrings on alabaster marble" },
-    { url: "/images/preview/collection-bridal.jpg", alt: "Bridal diamond solitaire and earrings on ivory silk" },
-    { url: "/images/preview/atelier-craft.jpg", alt: "MKS Fine Jewelry atelier bench and bespoke sketches" },
-  ];
+  const categoryTiles = categories.map((cat) => ({
+    name: cat.name,
+    href: `/category/${cat.slug}`,
+    imageUrl: cat.imageUrl,
+  }));
 
   return (
     <main id="mks-home-main" className="relative">
@@ -271,7 +255,7 @@ export default async function Home() {
         </section>
       )}
 
-      {/* 7. MKS 101 · Craft, Etsy Checkout & Bespoke Guide */}
+      {/* 7. MKS 101 · Craft & Etsy Checkout */}
       <section className="border-y border-border bg-surface-alt py-12 sm:py-16">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <div data-gsap="reveal-up">
@@ -344,18 +328,18 @@ export default async function Home() {
               </Link>
 
               <Link
-                href="/bespoke"
+                href="/faq"
                 data-gsap="stagger-item"
                 className="group border-t border-text/30 pt-5 transition-colors hover:border-text"
               >
                 <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-text-muted">
-                  03 · Direct Bespoke Dialogue
+                  03 · Sizing, Care &amp; Policies
                 </p>
                 <p className="mt-3 text-sm leading-6 text-text-muted">
-                  Custom jewelry inquiries go straight to the MKS studio without obligation or automatic payment commitment.
+                  Review frequently asked questions on materials, sizing, delivery, and official Etsy purchase protection.
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.12em] text-text">
-                  Start an Inquiry
+                  Read FAQ
                   <Arrow className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </Link>
@@ -400,48 +384,47 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 8. Community / Styled On You — Interactive Carousel */}
-      <section className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
-        <EditorialCarousel
-          eyebrow={homeSections.instagramEyebrow}
-          heading={settings.instagramHandle || "@mksfinejewelry"}
-          actionLabel={settings.instagramUrl ? "Follow on Instagram" : undefined}
-          actionHref={settings.instagramUrl || undefined}
-          actionExternal={Boolean(settings.instagramUrl)}
-          trackClassName={`mt-7 auto-cols-[46%] gap-2.5 sm:mt-8 sm:auto-cols-[31%] sm:gap-3 md:auto-cols-[24%] ${
-            curatedInstagram.length > 6
-              ? "lg:auto-cols-[15.5%]"
-              : "lg:grid-flow-row lg:grid-cols-6 lg:overflow-visible lg:pb-0"
-          }`}
-        >
-          {(curatedInstagram.length > 0
-            ? curatedInstagram
-            : previewInstagramTiles
-          ).map((item, index) => (
-            <a
-              key={`${item.url}-${index}`}
-              href={
-                "href" in item && typeof item.href === "string" && item.href
-                  ? item.href
-                  : settings.instagramUrl || "/shop"
-              }
-              target={settings.instagramUrl ? "_blank" : undefined}
-              rel={settings.instagramUrl ? "noopener noreferrer" : undefined}
-              data-gsap="stagger-item"
-              className="group relative aspect-square overflow-hidden bg-surface-alt snap-start"
-            >
-              <Image
-                src={item.url}
-                alt={item.alt}
-                fill
-                unoptimized={!isOptimizedImageSource(item.url)}
-                sizes="(max-width: 640px) 46vw, (max-width: 1024px) 24vw, 16vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              />
-            </a>
-          ))}
-        </EditorialCarousel>
-      </section>
+      {/* 8. Community / Styled On You — Interactive Carousel (Admin-Managed Gallery) */}
+      {curatedInstagram.length > 0 && (
+        <section className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
+          <EditorialCarousel
+            eyebrow={homeSections.instagramEyebrow}
+            heading={settings.instagramHandle || "@mksfinejewelry"}
+            actionLabel={settings.instagramUrl ? "Follow on Instagram" : undefined}
+            actionHref={settings.instagramUrl || undefined}
+            actionExternal={Boolean(settings.instagramUrl)}
+            trackClassName={`mt-7 auto-cols-[46%] gap-2.5 sm:mt-8 sm:auto-cols-[31%] sm:gap-3 md:auto-cols-[24%] ${
+              curatedInstagram.length > 6
+                ? "lg:auto-cols-[15.5%]"
+                : "lg:grid-flow-row lg:grid-cols-6 lg:overflow-visible lg:pb-0"
+            }`}
+          >
+            {curatedInstagram.map((item, index) => (
+              <a
+                key={`${item.url}-${index}`}
+                href={
+                  "href" in item && typeof item.href === "string" && item.href
+                    ? item.href
+                    : settings.instagramUrl || "/shop"
+                }
+                target={settings.instagramUrl ? "_blank" : undefined}
+                rel={settings.instagramUrl ? "noopener noreferrer" : undefined}
+                data-gsap="stagger-item"
+                className="group relative aspect-square overflow-hidden bg-surface-alt snap-start"
+              >
+                <Image
+                  src={item.url}
+                  alt={item.alt}
+                  fill
+                  unoptimized={!isOptimizedImageSource(item.url)}
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 24vw, 16vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+              </a>
+            ))}
+          </EditorialCarousel>
+        </section>
+      )}
     </main>
   );
 }

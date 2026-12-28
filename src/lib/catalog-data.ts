@@ -1,6 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
 import {
-  catalog as fallbackCatalog,
   previewCategories,
   previewCollections,
   previewFaqCategories,
@@ -121,16 +120,12 @@ export async function getPublishedProducts(): Promise<{
     });
 
     if (rows.length === 0) {
-      const totalInDb = await prisma.product.count({ where: { deletedAt: null } });
-      if (totalInDb === 0) {
-        return { products: fallbackCatalog, isPreviewFallback: true };
-      }
       return { products: [], isPreviewFallback: false };
     }
 
     return { products: rows.map(mapDbProduct), isPreviewFallback: false };
   } catch {
-    return { products: fallbackCatalog, isPreviewFallback: true };
+    return { products: [], isPreviewFallback: false };
   }
 }
 
@@ -174,15 +169,9 @@ export async function getPublishedProductBySlug(slug: string): Promise<{
       return { product: mapDbProduct(row), isPreviewFallback: false };
     }
 
-    const totalInDb = await prisma.product.count({ where: { deletedAt: null } });
-    if (totalInDb === 0) {
-      const match = fallbackCatalog.find((item) => item.slug === slug) ?? null;
-      return { product: match, isPreviewFallback: true };
-    }
     return { product: null, isPreviewFallback: false };
   } catch {
-    const match = fallbackCatalog.find((item) => item.slug === slug) ?? null;
-    return { product: match, isPreviewFallback: true };
+    return { product: null, isPreviewFallback: false };
   }
 }
 

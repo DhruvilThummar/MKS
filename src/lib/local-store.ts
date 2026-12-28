@@ -2,7 +2,6 @@ import "server-only";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
-  catalog as fallbackCatalog,
   previewCategories,
   previewCollections,
   type CategoryDTO,
@@ -68,7 +67,6 @@ export type LocalStoreData = {
 const STORE_PATH = path.join(process.cwd(), "data", "local-store.json");
 
 function buildInitialStore(): LocalStoreData {
-  const now = new Date().toISOString();
   const categories: LocalCategoryRecord[] = previewCategories.map((cat) => ({
     ...cat,
     status: "PUBLISHED",
@@ -78,54 +76,8 @@ function buildInitialStore(): LocalStoreData {
     status: "PUBLISHED",
   }));
 
-  const categoryBySlug = new Map(categories.map((c) => [c.slug, c.id]));
-  const collectionBySlug = new Map(collections.map((c) => [c.slug, c.id]));
-
-  const products: LocalProductRecord[] = fallbackCatalog.map((item, idx) => ({
-    id: `local-prod-${idx + 1}`,
-    slug: item.slug,
-    title: item.title,
-    status: "PUBLISHED",
-    description: item.description,
-    metal: item.metal,
-    materialDetails: item.materialDetails ?? null,
-    gemstones: item.gemstones ?? null,
-    customizationNotes: item.customizationNotes ?? null,
-    priceType: item.priceType,
-    priceEUR: item.priceEUR,
-    priceGBP: item.priceGBP,
-    priceVerifiedAt: item.priceVerifiedAt ?? null,
-    etsyUrl: item.etsyUrl,
-    etsyListingId: null,
-    linkStatus: item.linkStatus ?? null,
-    linkCheckedAt: null,
-    isFeatured: Boolean(item.featured),
-    sortOrder: idx,
-    categoryId:
-      (item.categorySlug ? categoryBySlug.get(item.categorySlug) : null) ?? null,
-    collectionIds: (item.collections ?? [])
-      .map((col) => collectionBySlug.get(col.slug))
-      .filter((id): id is string => Boolean(id)),
-    seoTitle: item.seoTitle ?? item.title,
-    seoDescription: item.seoDescription ?? item.description,
-    canonicalSlug: item.canonicalSlug ?? null,
-    images: (item.images ?? []).map((img, imgIdx) => ({
-      id: img.id || `local-img-${idx}-${imgIdx}`,
-      url: img.url,
-      publicId: null,
-      alt: img.alt,
-      focalX: img.focalX,
-      focalY: img.focalY,
-      sortOrder: img.sortOrder,
-      rightsConfirmed: true,
-    })),
-    createdAt: now,
-    updatedAt: now,
-    deletedAt: null,
-  }));
-
   return {
-    products,
+    products: [],
     categories,
     collections,
     settings: null,

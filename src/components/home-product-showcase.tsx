@@ -179,6 +179,10 @@ export function HomeProductShowcase({
     });
   }
 
+  if (products.length === 0) {
+    return null;
+  }
+
   return (
     <section
       ref={sectionRef}

@@ -111,14 +111,6 @@ export function SettingsEditor({ initial }: { initial: SiteSettings }) {
           />
         </label>
         <label className="block font-medium">
-          Bespoke Response Time
-          <input
-            className={fieldClass}
-            value={form.bespokeResponseTime}
-            onChange={(e) => setForm({ ...form, bespokeResponseTime: e.target.value })}
-          />
-        </label>
-        <label className="block font-medium">
           Default Currency
           <select
             className={fieldClass}

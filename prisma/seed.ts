@@ -1,12 +1,11 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
-  catalog as previewProducts,
   previewCategories,
   previewCollections,
   previewFaqCategories,
 } from "../src/data/catalog";
 import { DEFAULT_SITE_SETTINGS } from "../src/data/default-settings";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { resolvePooledPostgresUrl } from "../src/lib/db-url";
 
 try {
@@ -32,9 +31,31 @@ async function main() {
   const prisma = new PrismaClient({ adapter });
 
   try {
-    const categoryIdBySlug = new Map<string, string>();
+    // Remove untouched sample mock products seeded in earlier builds
+    await prisma.product.deleteMany({
+      where: {
+        description:
+          "Sample catalog copy. Replace with owner-approved product details before publishing.",
+        etsyUrl: null,
+      },
+    });
+
+    // Remove bespoke sample collection and bespoke FAQ if untouched
+    await prisma.collection.deleteMany({
+      where: {
+        slug: "personalized-creations",
+        products: { none: {} },
+      },
+    });
+
+    await prisma.faqCategory.deleteMany({
+      where: {
+        name: "Custom Jewelry",
+      },
+    });
+
     for (const cat of previewCategories) {
-      const saved = await prisma.category.upsert({
+      await prisma.category.upsert({
         where: { slug: cat.slug },
         create: {
           slug: cat.slug,
@@ -46,12 +67,10 @@ async function main() {
         },
         update: {},
       });
-      categoryIdBySlug.set(saved.slug, saved.id);
     }
 
-    const collectionIdBySlug = new Map<string, string>();
     for (const col of previewCollections) {
-      const saved = await prisma.collection.upsert({
+      await prisma.collection.upsert({
         where: { slug: col.slug },
         create: {
           slug: col.slug,
@@ -64,57 +83,6 @@ async function main() {
         },
         update: {},
       });
-      collectionIdBySlug.set(saved.slug, saved.id);
-    }
-
-    const existingProducts = await prisma.product.count();
-    if (existingProducts === 0) {
-      for (const [index, item] of previewProducts.entries()) {
-        const categoryId = item.categorySlug
-          ? categoryIdBySlug.get(item.categorySlug) ?? null
-          : null;
-        const collectionIds = (item.collections ?? [])
-          .map((c) => collectionIdBySlug.get(c.slug))
-          .filter((id): id is string => Boolean(id));
-
-        await prisma.product.create({
-          data: {
-            slug: item.slug,
-            title: item.title,
-            description: item.description,
-            status: "PUBLISHED",
-            metal: item.metal,
-            materialDetails: item.materialDetails ?? null,
-            gemstones: item.gemstones ?? null,
-            customizationNotes: item.customizationNotes ?? null,
-            priceType: item.priceType,
-            priceEUR: item.priceEUR,
-            priceGBP: item.priceGBP,
-            etsyUrl: item.etsyUrl,
-            linkStatus: item.linkStatus ?? null,
-            isFeatured: Boolean(item.featured),
-            sortOrder: item.sortOrder ?? index,
-            seoTitle: item.seoTitle ?? item.title,
-            seoDescription: item.seoDescription ?? item.description,
-            categoryId,
-            images: {
-              create: (item.images ?? []).map((img, imgIdx) => ({
-                url: img.url,
-                alt: img.alt,
-                focalX: img.focalX,
-                focalY: img.focalY,
-                sortOrder: img.sortOrder ?? imgIdx,
-                rightsConfirmed: true,
-              })),
-            },
-            collections: {
-              create: collectionIds.map((collectionId) => ({
-                collectionId,
-              })),
-            },
-          },
-        });
-      }
     }
 
     const existingFaqs = await prisma.faqCategory.count();
@@ -138,17 +106,61 @@ async function main() {
       }
     }
 
-    await prisma.setting.upsert({
+    const existingSetting = await prisma.setting.findUnique({
       where: { key: "site_settings" },
-      create: {
-        key: "site_settings",
-        value: DEFAULT_SITE_SETTINGS,
-      },
-      update: {},
     });
 
+    if (!existingSetting) {
+      await prisma.setting.create({
+        data: {
+          key: "site_settings",
+          value: DEFAULT_SITE_SETTINGS,
+        },
+      });
+    } else if (existingSetting.value && typeof existingSetting.value === "object") {
+      const current = existingSetting.value as Record<string, unknown>;
+      const heroSlides = Array.isArray(current.heroSlides)
+        ? current.heroSlides
+            .filter((slide) => {
+              if (!slide || typeof slide !== "object") return false;
+              const s = slide as Record<string, unknown>;
+              return s.id !== "hero-bespoke" && s.ctaHref !== "/bespoke";
+            })
+            .map((slide) => {
+              const s = slide as Record<string, unknown>;
+              if (s.secondaryCtaHref === "/bespoke") {
+                return {
+                  ...s,
+                  secondaryCtaLabel: "Explore Collections",
+                  secondaryCtaHref: "/collections",
+                };
+              }
+              return s;
+            })
+        : DEFAULT_SITE_SETTINGS.heroSlides;
+
+      const standardsBar = Array.isArray(current.standardsBar)
+        ? current.standardsBar.map((item) =>
+            item === "04 · Direct Bespoke Dialogue"
+              ? "04 · Crafted With Intention"
+              : item,
+          )
+        : DEFAULT_SITE_SETTINGS.standardsBar;
+
+      await prisma.setting.update({
+        where: { key: "site_settings" },
+        data: {
+          value: {
+            ...current,
+            heroSlides: heroSlides.length ? heroSlides : DEFAULT_SITE_SETTINGS.heroSlides,
+            standardsBar,
+          } as Prisma.InputJsonValue,
+        },
+      });
+    }
+
     console.log(
-      "Seeded categories, collections, products (when empty), default FAQs, and site_settings.",
+      "Seeded clean categories, collections, FAQs, and settings (mock products and bespoke entries removed).",
     );
   } finally {
     await prisma.$disconnect();

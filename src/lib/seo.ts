@@ -10,8 +10,6 @@ export const DEFAULT_SEO_KEYWORDS = [
   "18k gold jewelry",
   "14k solid gold rings",
   "diamond drop earrings",
-  "bespoke jewelry design",
-  "custom engagement rings",
   "everyday luxury jewelry",
   "solitaire diamond necklace",
 ];
@@ -226,24 +224,6 @@ export function buildCollectionPageJsonLd(options: {
           brandName,
         }),
       })),
-    },
-  };
-}
-
-export function buildBespokeServiceJsonLd(settings: SiteSettings) {
-  const siteUrl = getSiteUrl();
-  return {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Bespoke Fine Jewelry Commissions",
-    serviceType: "Custom Jewelry Design",
-    description:
-      "Bespoke fine jewelry design and custom milestone commissions crafted directly with MKS Fine Jewelry.",
-    url: `${siteUrl}/bespoke`,
-    provider: {
-      "@type": "Organization",
-      name: settings.brandName,
-      url: siteUrl,
     },
   };
 }

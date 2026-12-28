@@ -68,8 +68,8 @@ export default async function FaqPage() {
             </a>
           )}
           <div>
-            <Link href="/bespoke" className="inline-flex min-h-11 items-center text-text underline underline-offset-4">
-              Start a Bespoke Inquiry
+            <Link href="/contact" className="inline-flex min-h-11 items-center text-text underline underline-offset-4">
+              Contact Studio
             </Link>
           </div>
         </aside>

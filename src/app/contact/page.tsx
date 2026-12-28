@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ExternalArrow } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { SocialIcon } from "@/components/social-icons";
@@ -13,7 +12,7 @@ import { getActiveSocialLinks, getSiteSettings } from "@/lib/settings";
 export const metadata: Metadata = buildPageMetadata({
   title: "Contact",
   description:
-    "Reach MKS Fine Jewelry for bespoke design inquiries, order questions via Etsy, and studio correspondence.",
+    "Reach MKS Fine Jewelry for studio correspondence, order questions via Etsy, and official social channels.",
   path: "/contact",
 });
 
@@ -33,7 +32,7 @@ export default async function ContactPage() {
           type: "ContactPage",
           name: "Contact MKS Fine Jewelry",
           description:
-            "Reach MKS Fine Jewelry for bespoke design inquiries, order questions via Etsy, and studio correspondence.",
+            "Reach MKS Fine Jewelry for studio correspondence, order questions via Etsy, and official social channels.",
           path: "/contact",
         })}
       />
@@ -46,28 +45,11 @@ export default async function ContactPage() {
           Contact
         </h1>
         <p className="mt-4 text-sm leading-6 text-text-muted sm:mt-5 sm:text-base sm:leading-7">
-          Whether you are commissioning a custom piece or have a question about
-          an existing Etsy order, here is the quickest way to reach us.
+          For order questions, shipping updates, or general studio correspondence, here is the quickest way to reach us.
         </p>
       </header>
 
-      <div className="grid gap-5 py-10 sm:grid-cols-2 sm:gap-6 sm:py-12 lg:grid-cols-3">
-        <div className="border border-border bg-surface-alt p-5 sm:p-7">
-          <p className="text-xs uppercase tracking-[0.12em] text-text-muted">
-            Custom Design
-          </p>
-          <h2 className="mt-3 font-serif text-3xl">Bespoke Inquiries</h2>
-          <p className="mt-3 text-sm leading-6 text-text-muted">
-            Share your idea, materials, and inspiration images. We reply {settings.bespokeResponseTime}.
-          </p>
-          <Link
-            href="/bespoke#bespoke-form"
-            className="mt-6 inline-flex min-h-11 items-center border-b border-text text-sm font-medium"
-          >
-            Open bespoke inquiry form
-          </Link>
-        </div>
-
+      <div className="grid gap-5 py-10 sm:grid-cols-2 sm:gap-6 sm:py-12">
         <div className="border border-border bg-surface-alt p-5 sm:p-7">
           <p className="text-xs uppercase tracking-[0.12em] text-text-muted">
             Orders &amp; Shipping

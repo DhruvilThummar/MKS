@@ -65,7 +65,7 @@ async function AdminDashboardContent() {
         </div>
       </div>
 
-      <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="mt-6 grid gap-4 sm:grid-cols-3">
         <Link
           href="/admin/products"
           className="group border border-border bg-surface-alt p-5 transition-colors hover:border-text"
@@ -107,21 +107,6 @@ async function AdminDashboardContent() {
           <p className="mt-2 font-serif text-3xl">{data.uniqueSessions}</p>
           <p className="mt-1 text-[11px] text-text-muted">
             {data.views30d} consented views · Clicks ≠ purchases
-          </p>
-        </Link>
-        <Link
-          href="/admin/inquiries"
-          className="group border border-border bg-surface-alt p-5 transition-colors hover:border-text"
-        >
-          <p className="flex items-center justify-between text-xs text-text-muted">
-            <span>Bespoke Inquiries</span>
-            <span className="transition-transform group-hover:translate-x-0.5">→</span>
-          </p>
-          <p className="mt-2 font-serif text-3xl">
-            {data.newInquiries}{" "}
-            <span className="text-base text-text-muted">
-              new / {data.totalInquiries} total
-            </span>
           </p>
         </Link>
       </section>

@@ -538,7 +538,7 @@ export function ProductQuickViewProvider({
                       Currently not available
                     </p>
                     <p className="mt-2 text-sm leading-6 text-text-muted">
-                      This piece is currently unavailable on Etsy. Explore recommended MKS pieces below, return to the catalog, or reach out for a bespoke request.
+                      This piece is currently unavailable on Etsy. Explore recommended MKS pieces below, return to the catalog, or reach out to our studio.
                     </p>
                     <div className="mt-5 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
                       <button
@@ -549,11 +549,11 @@ export function ProductQuickViewProvider({
                         ← Return to MKS
                       </button>
                       <Link
-                        href="/bespoke"
+                        href="/contact"
                         onClick={closeQuickView}
                         className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 border border-text bg-text px-5 text-xs font-medium uppercase tracking-[0.1em] text-white transition-opacity hover:opacity-90 sm:min-h-10 sm:w-auto"
                       >
-                        Request a bespoke piece
+                        Contact Studio
                         <Arrow />
                       </Link>
                     </div>

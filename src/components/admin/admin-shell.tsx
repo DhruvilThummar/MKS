@@ -27,7 +27,6 @@ const navGroups = [
   {
     group: "Operations",
     items: [
-      { label: "Inquiries", href: "/admin/inquiries", ownerOnly: false },
       { label: "Analytics", href: "/admin/analytics", ownerOnly: false },
       { label: "FAQ", href: "/admin/faq", ownerOnly: false },
     ],

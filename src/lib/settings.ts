@@ -178,10 +178,37 @@ function mergeWithDefaultSettings(raw: Partial<SiteSettings> | null | undefined)
       raw.heroSecondaryImageAlt || DEFAULT_SITE_SETTINGS.heroSlides[0].secondaryImageAlt,
   };
 
-  const mergedSlides =
+  const rawSlides =
     Array.isArray(raw.heroSlides) && raw.heroSlides.length > 0
       ? raw.heroSlides
+          .filter(
+            (slide) =>
+              slide &&
+              slide.id !== "hero-bespoke" &&
+              slide.ctaHref !== "/bespoke",
+          )
+          .map((slide) =>
+            slide.secondaryCtaHref === "/bespoke"
+              ? {
+                  ...slide,
+                  secondaryCtaLabel: "Explore Collections",
+                  secondaryCtaHref: "/collections",
+                }
+              : slide,
+          )
       : [fallbackFirstSlide, ...DEFAULT_SITE_SETTINGS.heroSlides.slice(1)];
+
+  const mergedSlides =
+    rawSlides.length > 0 ? rawSlides : DEFAULT_SITE_SETTINGS.heroSlides;
+
+  const rawStandardsBar =
+    Array.isArray(raw.standardsBar) && raw.standardsBar.length > 0
+      ? raw.standardsBar.map((item) =>
+          item === "04 · Direct Bespoke Dialogue"
+            ? "04 · Crafted With Intention"
+            : item,
+        )
+      : DEFAULT_SITE_SETTINGS.standardsBar;
 
   const mergedSocialLinks: SocialLink[] = Array.isArray(raw.socialLinks)
     ? raw.socialLinks
@@ -199,11 +226,8 @@ function mergeWithDefaultSettings(raw: Partial<SiteSettings> | null | undefined)
     ...DEFAULT_SITE_SETTINGS,
     ...raw,
     heroSlides: mergedSlides,
+    standardsBar: rawStandardsBar,
     socialLinks: mergedSocialLinks,
-    standardsBar:
-      Array.isArray(raw.standardsBar) && raw.standardsBar.length > 0
-        ? raw.standardsBar
-        : DEFAULT_SITE_SETTINGS.standardsBar,
     homeSections: {
       ...DEFAULT_SITE_SETTINGS.homeSections,
       ...(raw.homeSections ?? {}),

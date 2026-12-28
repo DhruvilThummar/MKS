@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SITE_SETTINGS } from "@/data/default-settings";
 import {
-  buildBespokeServiceJsonLd,
   buildCollectionPageJsonLd,
   buildFaqPageJsonLd,
   buildOrganizationJsonLd,
@@ -100,14 +99,10 @@ describe("SEO JSON-LD builders", () => {
     expect(org.sameAs).toContain("https://www.facebook.com/mksfinejewelry/");
   });
 
-  it("builds WebSite SearchAction and Bespoke Service JSON-LD", () => {
+  it("builds WebSite SearchAction JSON-LD", () => {
     const website = buildWebSiteJsonLd(DEFAULT_SITE_SETTINGS);
     expect(website.potentialAction["@type"]).toBe("SearchAction");
     expect(website.potentialAction.target.urlTemplate).toContain("/shop?q=");
-
-    const service = buildBespokeServiceJsonLd(DEFAULT_SITE_SETTINGS);
-    expect(service["@type"]).toBe("Service");
-    expect(service.url).toContain("/bespoke");
   });
 
   it("builds CollectionPage ItemList with rich nested Product entities and complete page metadata", () => {

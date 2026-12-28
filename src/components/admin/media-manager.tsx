@@ -339,14 +339,14 @@ export function MediaManager({
           ))}
         </div>
 
-        {/* Section Headings, Bespoke Tile & Standards Strip */}
+        {/* Section Headings & Standards Strip */}
         <div className="space-y-5 border-t border-border pt-6 text-xs">
           <div>
             <h3 className="font-serif text-xl">
-              2. Homepage Section Headings, Bespoke Tile &amp; Standards Strip
+              2. Homepage Section Headings &amp; Standards Strip
             </h3>
             <p className="mt-1 text-text-muted">
-              Customize every heading, eyebrow, category carousel Bespoke card, and standards strip bar item shown on the homepage.
+              Customize every heading, eyebrow, and standards strip bar item shown on the homepage.
             </p>
           </div>
 
@@ -381,24 +381,6 @@ export function MediaManager({
                     homeSections: {
                       ...prev.homeSections,
                       categoriesLinkLabel: e.target.value,
-                    },
-                  }))
-                }
-                className={inputClass}
-              />
-            </label>
-            <label className="block font-medium">
-              Bespoke Tile Label
-              <input
-                type="text"
-                required
-                value={form.homeSections.bespokeTileLabel}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    homeSections: {
-                      ...prev.homeSections,
-                      bespokeTileLabel: e.target.value,
                     },
                   }))
                 }
@@ -531,22 +513,6 @@ export function MediaManager({
                 className={inputClass}
               />
             </label>
-          </div>
-
-          <div className="border border-border bg-surface-alt p-4">
-            <AdminImageField
-              label="Bespoke Category Card Image"
-              value={form.homeSections.bespokeTileImageUrl}
-              onChange={(url) =>
-                setForm((prev) => ({
-                  ...prev,
-                  homeSections: {
-                    ...prev.homeSections,
-                    bespokeTileImageUrl: url,
-                  },
-                }))
-              }
-            />
           </div>
 
           <div className="space-y-2 border border-border bg-surface-alt p-4">

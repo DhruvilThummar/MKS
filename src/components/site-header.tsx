@@ -16,8 +16,8 @@ const leftLinks = [
 
 const rightLinks = [
   ["Collections", "/collections"],
-  ["Bespoke", "/bespoke"],
   ["About", "/about"],
+  ["Contact", "/contact"],
 ] as const;
 
 const allMobileLinks = [
@@ -28,7 +28,6 @@ const allMobileLinks = [
   ["Bracelets", "/category/bracelets"],
   ["Bridal", "/category/bridal"],
   ["Collections", "/collections"],
-  ["Bespoke", "/bespoke"],
   ["About", "/about"],
   ["FAQ", "/faq"],
   ["Contact", "/contact"],

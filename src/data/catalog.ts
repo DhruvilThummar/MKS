@@ -74,146 +74,9 @@ export type FaqCategoryDTO = {
   }>;
 };
 
-export const catalog: Product[] = [
-  {
-    slug: "signet-ring",
-    title: "Sculpted Signet Ring",
-    category: "Rings",
-    categorySlug: "rings",
-    metal: null,
-    priceEUR: null,
-    priceGBP: null,
-    priceType: "ON_ETSY",
-    etsyUrl: null,
-    description:
-      "Sample catalog copy. Replace with owner-approved product details before publishing.",
-    featured: true,
-    images: [
-      {
-        id: "img-signet-ring",
-        url: "/images/preview/signet-ring.jpg",
-        alt: "Sculpted 18k gold signet ring resting on warm cream travertine",
-        focalX: 0.5,
-        focalY: 0.5,
-        sortOrder: 0,
-      },
-    ],
-    collections: [
-      { slug: "everyday-essentials", name: "Everyday Essentials" },
-      { slug: "gold-classics", name: "Gold Classics" },
-    ],
-  },
-  {
-    slug: "solitaire-necklace",
-    title: "Solitaire Gold Necklace",
-    category: "Necklaces",
-    categorySlug: "necklaces",
-    metal: null,
-    priceEUR: null,
-    priceGBP: null,
-    priceType: "ON_ETSY",
-    etsyUrl: null,
-    description:
-      "Sample catalog copy. Replace with owner-approved product details before publishing.",
-    featured: true,
-    images: [
-      {
-        id: "img-solitaire-necklace",
-        url: "/images/preview/solitaire-necklace.jpg",
-        alt: "Solitaire diamond gold pendant necklace on warm cream linen",
-        focalX: 0.5,
-        focalY: 0.5,
-        sortOrder: 0,
-      },
-    ],
-    collections: [
-      { slug: "everyday-essentials", name: "Everyday Essentials" },
-      { slug: "timeless-diamonds", name: "Timeless Diamonds" },
-    ],
-  },
-  {
-    slug: "diamond-drop-earrings",
-    title: "Diamond Drop Earrings",
-    category: "Earrings",
-    categorySlug: "earrings",
-    metal: null,
-    priceEUR: null,
-    priceGBP: null,
-    priceType: "ON_ETSY",
-    etsyUrl: null,
-    description:
-      "Sample catalog copy. Replace with owner-approved product details before publishing.",
-    featured: true,
-    images: [
-      {
-        id: "img-diamond-drop-earrings",
-        url: "/images/preview/diamond-drop-earrings.jpg",
-        alt: "Diamond drop earrings in 18k gold on warm alabaster marble",
-        focalX: 0.5,
-        focalY: 0.5,
-        sortOrder: 0,
-      },
-    ],
-    collections: [
-      { slug: "bridal-edit", name: "The Bridal Edit" },
-      { slug: "timeless-diamonds", name: "Timeless Diamonds" },
-    ],
-  },
-  {
-    slug: "fine-chain-bracelet",
-    title: "Fine Chain Bracelet",
-    category: "Bracelets",
-    categorySlug: "bracelets",
-    metal: null,
-    priceEUR: null,
-    priceGBP: null,
-    priceType: "ON_ETSY",
-    etsyUrl: null,
-    description:
-      "Sample catalog copy. Replace with owner-approved product details before publishing.",
-    featured: true,
-    images: [
-      {
-        id: "img-fine-chain-bracelet",
-        url: "/images/preview/fine-chain-bracelet.jpg",
-        alt: "Fine 18k gold chain bracelet on pale cream limestone",
-        focalX: 0.5,
-        focalY: 0.5,
-        sortOrder: 0,
-      },
-    ],
-    collections: [{ slug: "everyday-essentials", name: "Everyday Essentials" }],
-  },
-  {
-    slug: "band-ring",
-    title: "Polished Gold Band",
-    category: "Bridal",
-    categorySlug: "bridal",
-    metal: null,
-    priceEUR: null,
-    priceGBP: null,
-    priceType: "ON_ETSY",
-    etsyUrl: null,
-    description:
-      "Sample catalog copy. Replace with owner-approved product details before publishing.",
-    images: [
-      {
-        id: "img-band-ring",
-        url: "/images/preview/band-ring.jpg",
-        alt: "Classic polished 18k gold wedding band and pavé ring on ivory silk",
-        focalX: 0.5,
-        focalY: 0.5,
-        sortOrder: 0,
-      },
-    ],
-    collections: [
-      { slug: "bridal-edit", name: "The Bridal Edit" },
-      { slug: "gold-classics", name: "Gold Classics" },
-    ],
-  },
-];
+export const catalog: Product[] = [];
 
-export const featuredProducts = catalog.filter((product) => product.featured);
+export const featuredProducts: Product[] = [];
 
 export const previewCategories: CategoryDTO[] = [
   { id: "cat-rings", slug: "rings", name: "Rings", description: "Considered bands, signets, and solitaire settings.", imageUrl: "/images/preview/signet-ring.jpg", sortOrder: 1, seoTitle: null, seoDescription: null },
@@ -228,7 +91,6 @@ export const previewCollections: CollectionDTO[] = [
   { id: "col-bridal", slug: "bridal-edit", name: "The Bridal Edit", description: "Considered rings and earrings for vows and celebrations.", bannerUrl: "/images/preview/collection-bridal.jpg", isFeatured: true, sortOrder: 2, seoTitle: null, seoDescription: null },
   { id: "col-gold", slug: "gold-classics", name: "Gold Classics", description: "Enduring silhouettes shaped with clean proportion.", bannerUrl: "/images/preview/collection-gold.jpg", isFeatured: true, sortOrder: 3, seoTitle: null, seoDescription: null },
   { id: "col-diamonds", slug: "timeless-diamonds", name: "Timeless Diamonds", description: "Luminous stone-set pieces with quiet presence.", bannerUrl: "/images/preview/collection-diamonds.jpg", isFeatured: true, sortOrder: 4, seoTitle: null, seoDescription: null },
-  { id: "col-personalized", slug: "personalized-creations", name: "Personalized Creations", description: "Custom engravings, birthstones, and bespoke commissions.", bannerUrl: "/images/preview/atelier-craft.jpg", isFeatured: true, sortOrder: 5, seoTitle: null, seoDescription: null },
 ];
 
 export const previewFaqCategories: FaqCategoryDTO[] = [
@@ -286,24 +148,9 @@ export const previewFaqCategories: FaqCategoryDTO[] = [
     ],
   },
   {
-    id: "faq-bespoke",
-    name: "Custom Jewelry",
-    sortOrder: 4,
-    items: [
-      {
-        id: "faq-bespoke-1",
-        question: "How does a bespoke jewelry inquiry work?",
-        answer:
-          "Share your design idea, preferred material, and optional reference images through our Bespoke inquiry form. Submitting an inquiry is not an order or a payment commitment; we respond directly to discuss feasibility, timeline, and pricing.",
-        sortOrder: 1,
-        lastReviewedAt: null,
-      },
-    ],
-  },
-  {
     id: "faq-returns",
     name: "Returns & Support",
-    sortOrder: 5,
+    sortOrder: 4,
     items: [
       {
         id: "faq-returns-1",

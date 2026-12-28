@@ -51,7 +51,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     "The term 'Etsy' is a trademark of Etsy, Inc. This website is an independent brand showcase whose purchases are completed on Etsy.",
   seoDefaultTitle: "MKS Fine Jewelry",
   seoDefaultDescription:
-    "Fine jewelry, made meaningful. Explore curated collections and bespoke creations by MKS Fine Jewelry.",
+    "Fine jewelry, made meaningful. Explore curated collections by MKS Fine Jewelry.",
   heroPrimaryImageUrl: "/images/preview/hero-campaign.jpg",
   heroPrimaryImageAlt:
     "MKS Fine Jewelry 18k gold solitaire necklace, sculpted rings, and diamond drop earrings worn on skin",
@@ -73,8 +73,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
         "MKS Fine Jewelry 18k gold solitaire ring, layered chains, and hoops styled on ivory silk",
       ctaLabel: "Shop Now",
       ctaHref: "/shop",
-      secondaryCtaLabel: "Explore Bespoke",
-      secondaryCtaHref: "/bespoke",
+      secondaryCtaLabel: "Explore Collections",
+      secondaryCtaHref: "/collections",
     },
     {
       id: "hero-classics",
@@ -91,33 +91,18 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       secondaryCtaLabel: "Shop All",
       secondaryCtaHref: "/shop",
     },
-    {
-      id: "hero-bespoke",
-      eyebrow: "MKS Atelier · Custom Commissions",
-      headline: "Made personal for your milestone.",
-      subtitle:
-        "Collaborate directly with our studio on bespoke heirloom rings, pendants, and custom pieces.",
-      primaryImageUrl: "/images/preview/collection-bridal.jpg",
-      primaryImageAlt: "Bridal 18k gold solitaire ring and diamond earrings on ivory silk",
-      secondaryImageUrl: "/images/preview/atelier-craft.jpg",
-      secondaryImageAlt: "MKS Fine Jewelry atelier bench with custom design sketches",
-      ctaLabel: "Begin Bespoke",
-      ctaHref: "/bespoke",
-      secondaryCtaLabel: "Collections",
-      secondaryCtaHref: "/collections",
-    },
   ],
   standardsBar: [
     "01 · Curated Everyday Luxury",
     "02 · Verified Material Details",
     "03 · Official Etsy Checkout",
-    "04 · Direct Bespoke Dialogue",
+    "04 · Crafted With Intention",
   ],
   homeSections: {
     categoriesHeading: "Shop by category",
     categoriesLinkLabel: "All pieces",
-    bespokeTileLabel: "Bespoke",
-    bespokeTileImageUrl: "/images/preview/atelier-craft.jpg",
+    bespokeTileLabel: "Collections",
+    bespokeTileImageUrl: "/images/preview/collection-everyday.jpg",
     showcaseEyebrow: "Most Coveted",
     showcaseHeading: "Fine jewelry for every day",
     storiesEyebrow: "Curated Stories",
@@ -128,7 +113,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   },
   claimsRegister: [],
   shopTheLook: {
-    enabled: true,
+    enabled: false,
     eyebrow: "Style Stories · Shop the Stack",
     heading: "Everyday layering, effortlessly balanced",
     description:
@@ -136,29 +121,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     imageUrl: "/images/preview/hero-campaign.jpg",
     imageAlt:
       "Model wearing curated MKS gold necklace, earrings, and signet ring stack",
-    hotspots: [
-      {
-        id: "spot-1",
-        productSlug: "diamond-drop-earrings",
-        label: "Earrings",
-        xPercent: 45,
-        yPercent: 25,
-      },
-      {
-        id: "spot-2",
-        productSlug: "solitaire-necklace",
-        label: "Necklace",
-        xPercent: 52,
-        yPercent: 54,
-      },
-      {
-        id: "spot-3",
-        productSlug: "signet-ring",
-        label: "Ring",
-        xPercent: 39,
-        yPercent: 69,
-      },
-    ],
+    hotspots: [],
   },
   legal: {
     impressumMarkdown: [
@@ -175,15 +138,14 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       "Controller entity and contact route will be confirmed by the owner before launch.",
       "",
       "### 2. Data We Collect",
-      "- **Bespoke Inquiries**: When you submit a bespoke design inquiry, we collect your name, email address, optional country, project preferences, and optional reference images solely to respond to your request.",
       "- **Outbound Clicks (/go/)**: When you click through to an Etsy listing, we record an anonymized click event (product, placement, coarse country header, device type, referrer host, and a daily-rotating salted hash). Raw IP addresses are never stored.",
       "- **Consent-Gated Analytics**: Non-essential analytics scripts and page-view tracking load only after you provide consent.",
       "",
       "### 3. Service Processors",
-      "Our infrastructure relies on trusted processors including Vercel (EU hosting), Prisma Postgres / Supabase (database & optional auth/storage), Resend (transactional inquiry emails), Cloudflare (Turnstile spam protection), and Cloudinary (catalog image delivery).",
+      "Our infrastructure relies on trusted processors including Vercel (EU hosting), Prisma Postgres / Supabase (database & optional auth/storage), and Cloudinary (catalog image delivery).",
       "",
-      "### 4. Retention & Your Rights",
-      "Closed inquiry records are retained for the configured retention period (default 12 months) and deleted on request within 30 days. You have the right to access, rectify, erase, restrict, or object to processing of your personal data.",
+      "### 4. Your Rights",
+      "You have the right to access, rectify, erase, restrict, or object to processing of any personal data held by MKS Fine Jewelry.",
     ].join("\n"),
     termsMarkdown: [
       "## Terms of Use",
@@ -193,9 +155,6 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       "",
       "### Completing Purchases on Etsy",
       "Selecting **View & Buy on Etsy** redirects you to the official MKS Fine Jewelry listing on Etsy. Final pricing, applicable taxes, shipping options, delivery estimates, and return policies are governed by Etsy and confirmed at Etsy checkout.",
-      "",
-      "### Bespoke Inquiries",
-      "Submitting a bespoke inquiry is an initial design conversation and does not constitute an order or payment commitment.",
     ].join("\n"),
     cookiePolicyMarkdown: [
       "## Cookie Policy",

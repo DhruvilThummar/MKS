@@ -423,17 +423,32 @@ export function CatalogBrowser({
         </>
       ) : (
         <div className="mt-8 border-y border-border py-14 text-center">
-          <p className="font-serif text-3xl">No pieces match these filters.</p>
-          <p className="mt-3 text-sm text-text-muted">
-            Try another filter or clear the price range.
+          <p className="font-serif text-3xl">
+            {products.length === 0
+              ? "New pieces are coming soon."
+              : "No pieces match these filters."}
           </p>
-          <button
-            type="button"
-            className="mt-5 min-h-11 border-b border-text text-sm"
-            onClick={() => router.push(basePath, { scroll: false })}
-          >
-            Reset filters
-          </button>
+          <p className="mt-3 text-sm text-text-muted">
+            {products.length === 0
+              ? "Explore our curated collections or visit our official Etsy store."
+              : "Try another filter or clear the price range."}
+          </p>
+          {hasFilters ? (
+            <button
+              type="button"
+              className="mt-5 min-h-11 border-b border-text text-sm"
+              onClick={() => router.push(basePath, { scroll: false })}
+            >
+              Reset filters
+            </button>
+          ) : (
+            <Link
+              href="/collections"
+              className="mt-5 inline-flex min-h-11 items-center border-b border-text text-sm"
+            >
+              Browse Collections
+            </Link>
+          )}
         </div>
       )}
     </>

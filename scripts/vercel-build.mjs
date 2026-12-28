@@ -43,7 +43,16 @@ async function checkDatabaseState(connectionString, localMigrations) {
     const { rows: settingsRows } = await client.query(
       `SELECT 1 FROM "Setting" WHERE "key" = 'site_settings' LIMIT 1`,
     );
-    const needsSeed = settingsRows.length === 0;
+    const { rows: mockRows } = await client.query(
+      `SELECT 1 FROM "Product" WHERE "description" = 'Sample catalog copy. Replace with owner-approved product details before publishing.' AND "etsyUrl" IS NULL LIMIT 1`,
+    );
+    const { rows: bespokeColRows } = await client.query(
+      `SELECT 1 FROM "Collection" WHERE "slug" = 'personalized-creations' LIMIT 1`,
+    );
+    const needsSeed =
+      settingsRows.length === 0 ||
+      mockRows.length > 0 ||
+      bespokeColRows.length > 0;
 
     return { needsMigrate, needsSeed };
   } catch {

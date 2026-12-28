@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "MKS Fine Jewelry",
     short_name: "MKS",
     description:
-      "Fine jewelry, made meaningful. Explore curated collections and bespoke creations by MKS Fine Jewelry.",
+      "Fine jewelry, made meaningful. Explore curated collections by MKS Fine Jewelry.",
     start_url: "/",
     display: "standalone",
     background_color: "#f7f4ef",

@@ -40,7 +40,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...(productImages.length ? { images: productImages } : {}),
     },
     { path: "/collections", changeFrequency: "weekly", priority: 0.85 },
-    { path: "/bespoke", changeFrequency: "weekly", priority: 0.85 },
     { path: "/about", changeFrequency: "monthly", priority: 0.7 },
     { path: "/faq", changeFrequency: "monthly", priority: 0.7 },
     { path: "/shipping", changeFrequency: "monthly", priority: 0.7 },

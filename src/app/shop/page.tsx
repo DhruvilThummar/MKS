@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ShopPage() {
-  const [{ products, isPreviewFallback }, settings, fx] = await Promise.all([
+  const [{ products }, settings, fx] = await Promise.all([
     getPublishedProducts(),
     getSiteSettings(),
     getEcbEurToGbpRate(),
@@ -64,11 +64,6 @@ export default async function ShopPage() {
         <h1 className="mt-2 font-serif text-4xl tracking-[-0.03em] sm:mt-3 sm:text-5xl lg:text-6xl">
           The collection
         </h1>
-        {isPreviewFallback && (
-          <p className="mt-4 max-w-2xl border border-border bg-surface-alt px-4 py-3 text-xs leading-5 text-text-muted sm:mt-5 sm:text-sm sm:leading-6">
-            Preview catalog: sample pieces are shown until live products are published in the admin catalog.
-          </p>
-        )}
       </header>
       <Suspense fallback={<CatalogRouteSkeleton />}>
         <CatalogBrowser products={products} basePath="/shop" placement="shop" />

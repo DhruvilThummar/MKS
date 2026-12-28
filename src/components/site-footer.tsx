@@ -82,7 +82,6 @@ export function SiteFooter({
             </p>
             <Link href="/shop" className="py-1.5 hover:underline underline-offset-4">Shop All</Link>
             <Link href="/collections" className="py-1.5 hover:underline underline-offset-4">Collections</Link>
-            <Link href="/bespoke" className="py-1.5 hover:underline underline-offset-4">Bespoke</Link>
             <Link href="/about" className="py-1.5 hover:underline underline-offset-4">About</Link>
             <Link href="/shipping" className="py-1.5 hover:underline underline-offset-4">Shipping &amp; Buying on Etsy</Link>
             <Link href="/faq" className="py-1.5 hover:underline underline-offset-4">FAQ</Link>
