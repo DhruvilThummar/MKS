@@ -24,5 +24,4 @@ export const BUILT_IN_GALLERY_IMAGES = [
   { label: "The Bridal Edit", url: "/images/preview/collection-bridal.jpg" },
   { label: "Gold Classics", url: "/images/preview/collection-gold.jpg" },
   { label: "Timeless Diamonds", url: "/images/preview/collection-diamonds.jpg" },
-  { label: "Atelier Craft", url: "/images/preview/atelier-craft.jpg" },
 ] as const;

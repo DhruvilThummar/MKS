@@ -34,25 +34,23 @@ async function checkDatabaseState(connectionString, localMigrations) {
   const client = new pg.Client({ connectionString, connectionTimeoutMillis: 6000 });
   try {
     await client.connect();
-    const { rows: appliedRows } = await client.query(
-      `SELECT migration_name FROM "_prisma_migrations" WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL`,
-    );
-    const appliedSet = new Set(appliedRows.map((row) => row.migration_name));
+    const { rows } = await client.query(`
+      SELECT
+        COALESCE(
+          (SELECT array_agg(migration_name) FROM "_prisma_migrations" WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL),
+          ARRAY[]::text[]
+        ) AS applied,
+        EXISTS(SELECT 1 FROM "Setting" WHERE "key" = 'site_settings') AS has_settings,
+        EXISTS(SELECT 1 FROM "Product" WHERE "description" = 'Sample catalog copy. Replace with owner-approved product details before publishing.' AND "etsyUrl" IS NULL) AS has_mock_products,
+        EXISTS(SELECT 1 FROM "Collection" WHERE "slug" = 'personalized-creations') AS has_bespoke_col
+    `);
+    const row = rows[0];
+    const appliedSet = new Set(row?.applied ?? []);
     const needsMigrate = localMigrations.some((name) => !appliedSet.has(name));
-
-    const { rows: settingsRows } = await client.query(
-      `SELECT 1 FROM "Setting" WHERE "key" = 'site_settings' LIMIT 1`,
-    );
-    const { rows: mockRows } = await client.query(
-      `SELECT 1 FROM "Product" WHERE "description" = 'Sample catalog copy. Replace with owner-approved product details before publishing.' AND "etsyUrl" IS NULL LIMIT 1`,
-    );
-    const { rows: bespokeColRows } = await client.query(
-      `SELECT 1 FROM "Collection" WHERE "slug" = 'personalized-creations' LIMIT 1`,
-    );
     const needsSeed =
-      settingsRows.length === 0 ||
-      mockRows.length > 0 ||
-      bespokeColRows.length > 0;
+      !row?.has_settings ||
+      Boolean(row?.has_mock_products) ||
+      Boolean(row?.has_bespoke_col);
 
     return { needsMigrate, needsSeed };
   } catch {
