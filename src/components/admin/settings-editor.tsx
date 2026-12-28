@@ -143,22 +143,6 @@ export function SettingsEditor({ initial }: { initial: SiteSettings }) {
             <option value="cookieless">Cookieless aggregate (respects opt-out)</option>
           </select>
         </label>
-        <label className="block font-medium">
-          Closed Inquiry Retention (months)
-          <input
-            type="number"
-            min={1}
-            max={60}
-            className={fieldClass}
-            value={form.inquiryRetentionMonths}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                inquiryRetentionMonths: Number(e.target.value) || 12,
-              })
-            }
-          />
-        </label>
         <label className="flex items-center gap-2 font-medium sm:col-span-2">
           <input
             type="checkbox"

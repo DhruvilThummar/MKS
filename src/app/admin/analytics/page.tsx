@@ -69,7 +69,7 @@ async function AdminAnalyticsContent({
         </div>
       </div>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="mt-8 grid gap-4 sm:grid-cols-3">
         <div className="border border-border bg-surface-alt p-5">
           <p className="text-xs text-text-muted">Consented Page Views</p>
           <p className="mt-2 font-serif text-3xl">{data.totalViews}</p>
@@ -81,10 +81,6 @@ async function AdminAnalyticsContent({
         <div className="border border-border bg-surface-alt p-5">
           <p className="text-xs text-text-muted">Product Outbound CTR</p>
           <p className="mt-2 font-serif text-3xl">{data.overallCtr}%</p>
-        </div>
-        <div className="border border-border bg-surface-alt p-5">
-          <p className="text-xs text-text-muted">Bespoke Submissions</p>
-          <p className="mt-2 font-serif text-3xl">{data.inquiriesCount}</p>
         </div>
       </section>
 

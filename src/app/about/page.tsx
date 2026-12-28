@@ -80,8 +80,8 @@ export default async function AboutPage() {
             <Link href="/shop" className="border-b border-text pb-1 font-medium text-text">
               Explore the Catalog
             </Link>
-            <Link href="/bespoke" className="border-b border-text pb-1 font-medium text-text">
-              Begin a Bespoke Commission
+            <Link href="/collections" className="border-b border-text pb-1 font-medium text-text">
+              View Collections
             </Link>
           </div>
         </div>

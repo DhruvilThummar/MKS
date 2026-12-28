@@ -18,8 +18,6 @@ export async function getAdminDashboardData() {
       collectionCount: store.collections.length,
       views30d: 0,
       uniqueSessions: 0,
-      newInquiries: 0,
-      totalInquiries: 0,
       topProducts: [],
       topCountries: [] as Array<[string, number]>,
       recentLogs: [],
@@ -48,8 +46,6 @@ export async function getAdminDashboardData() {
     collectionCount,
     views30d,
     clicks30d,
-    newInquiries,
-    totalInquiries,
     products,
     recentLogs,
   ] = await Promise.all([
@@ -62,8 +58,6 @@ export async function getAdminDashboardData() {
       where: { isBot: false, createdAt: { gte: thirtyDaysAgo } },
       select: { productId: true, country: true, sessionHash: true },
     }),
-    prisma.inquiry.count({ where: { status: "NEW" } }),
-    prisma.inquiry.count(),
     prisma.product.findMany({
       where: { deletedAt: null, status: { not: "ARCHIVED" } },
       include: { images: { select: { id: true } } },
@@ -118,8 +112,6 @@ export async function getAdminDashboardData() {
     collectionCount,
     views30d,
     uniqueSessions,
-    newInquiries,
-    totalInquiries,
     topProducts,
     topCountries,
     recentLogs,
@@ -205,7 +197,7 @@ export async function getAdminAnalyticsData(days: number) {
 
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-  const [products, clicks, views, inquiriesCount] = await Promise.all([
+  const [products, clicks, views] = await Promise.all([
     prisma.product.findMany({
       where: { deletedAt: null },
       select: { id: true, title: true, slug: true },
@@ -224,7 +216,6 @@ export async function getAdminAnalyticsData(days: number) {
       where: { createdAt: { gte: since } },
       select: { productId: true, country: true, deviceType: true },
     }),
-    prisma.inquiry.count({ where: { createdAt: { gte: since } } }),
   ]);
 
   const clicksByProduct = new Map<string, Set<string>>();
@@ -279,7 +270,6 @@ export async function getAdminAnalyticsData(days: number) {
     totalViews: views.length,
     totalUniqueClicks,
     overallCtr,
-    inquiriesCount,
     productRows,
     countries: [...countries.entries()].sort((a, b) => b[1] - a[1]),
     referrers: [...referrers.entries()].sort((a, b) => b[1] - a[1]),

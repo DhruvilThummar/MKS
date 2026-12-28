@@ -43,7 +43,7 @@ export default async function FaqPage() {
         </h1>
         <p className="mt-4 text-sm leading-6 text-text-muted sm:mt-5 sm:text-base sm:leading-7">
           Clear guidance on how MKS pieces are ordered on Etsy, materials,
-          shipping, bespoke commissions, and shop policies.
+          shipping, jewelry care, and shop policies.
         </p>
       </header>
 

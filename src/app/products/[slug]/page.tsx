@@ -321,9 +321,9 @@ async function ProductDetails({
           )}
 
           <div className="mt-8 border-t border-border pt-6 text-xs leading-5 text-text-muted">
-            Looking for a custom stone, engraving, or sizing adjustment?{" "}
-            <Link href="/bespoke" className="text-text underline underline-offset-4">
-              Start a bespoke inquiry
+            Questions about sizing, materials, or delivery?{" "}
+            <Link href="/contact" className="text-text underline underline-offset-4">
+              Contact MKS Studio
             </Link>
             .
           </div>
