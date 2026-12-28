@@ -6,6 +6,7 @@ import {
   inferEtsyColumnMapping,
   mapCsvRowsToProducts,
   parseCsv,
+  SAMPLE_CSV_TEMPLATE,
   type CsvColumnMapping,
 } from "@/lib/csv-import";
 
@@ -72,6 +73,18 @@ export function CsvImporter({ allowEtsyMe }: { allowEtsyMe: boolean }) {
     }
   }
 
+  function handleDownloadTemplate() {
+    const blob = new Blob([SAMPLE_CSV_TEMPLATE], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "mks-products-template.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   const mappingFields: Array<{ key: keyof CsvColumnMapping; label: string }> = [
     { key: "title", label: "Title *" },
     { key: "description", label: "Description" },
@@ -86,7 +99,45 @@ export function CsvImporter({ allowEtsyMe }: { allowEtsyMe: boolean }) {
 
   return (
     <div className="space-y-8">
-      <div className="border border-border bg-surface-alt p-6">
+      <div className="grid gap-6 border border-border bg-bg p-5 sm:grid-cols-2 sm:p-6">
+        <div className="space-y-2 text-xs leading-5 text-text-muted">
+          <p className="font-medium uppercase tracking-[0.14em] text-text">
+            Option 1 · Export Directly from Etsy
+          </p>
+          <p>
+            In Etsy Seller Dashboard, go to{" "}
+            <strong className="text-text">Settings → Options → Download Data</strong>{" "}
+            and click <strong className="text-text">Download CSV</strong> under{" "}
+            <em>Currently for Sale Listings</em>. It includes{" "}
+            <code>TITLE</code>, <code>DESCRIPTION</code>, <code>PRICE</code>,{" "}
+            <code>CURRENCY_CODE</code>, <code>MATERIALS</code>, and{" "}
+            <code>IMAGE1</code>–<code>IMAGE10</code> (all imported automatically).
+          </p>
+          <p>
+            Tip: Before uploading, you can open that CSV in Excel or Google Sheets to add{" "}
+            <code>etsyUrl</code> and <code>category</code> columns.
+          </p>
+        </div>
+
+        <div className="space-y-3 text-xs leading-5 text-text-muted sm:border-l sm:border-border sm:pl-6">
+          <p className="font-medium uppercase tracking-[0.14em] text-text">
+            Option 2 · Fill MKS CSV Template
+          </p>
+          <p>
+            Download our ready-to-fill CSV template, edit in Excel or Google Sheets, export as{" "}
+            <strong className="text-text">.csv</strong>, and upload below. Separate multiple image URLs with <code>|</code>.
+          </p>
+          <button
+            type="button"
+            onClick={handleDownloadTemplate}
+            className="inline-flex min-h-9 items-center border border-text bg-bg px-4 text-[11px] font-medium uppercase tracking-[0.12em] text-text transition-colors hover:bg-text hover:text-white"
+          >
+            Download Sample CSV Template
+          </button>
+        </div>
+      </div>
+
+      <div className="border border-border bg-surface-alt p-5 sm:p-6">
         <label className="block text-xs font-medium">
           Upload Etsy Listings CSV
           <input

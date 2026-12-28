@@ -105,6 +105,11 @@ export function parseCsv(text: string): ParsedCsvTable {
   return { headers, rows };
 }
 
+export const SAMPLE_CSV_TEMPLATE = [
+  "title,description,price,currency,etsyUrl,etsyListingId,metal,category,imageUrls",
+  '"18k Gold Solitaire Diamond Ring","Handcrafted 18k solid gold band set with a sparkling round solitaire diamond.",480,EUR,https://www.etsy.com/listing/123456789/18k-gold-solitaire-ring,123456789,"18k Solid Gold",Rings,"https://i.etsystatic.com/example1.jpg|https://i.etsystatic.com/example2.jpg"',
+].join("\n");
+
 export function inferEtsyColumnMapping(headers: string[]): CsvColumnMapping {
   const find = (candidates: string[]) =>
     headers.find((h) =>
@@ -142,6 +147,17 @@ export function mapCsvRowsToProducts(
     const metal = (mapping.metal ? row[mapping.metal] : "")?.trim() || null;
     const categoryName = (mapping.category ? row[mapping.category] : "")?.trim() || null;
     const rawImages = (mapping.imageUrls ? row[mapping.imageUrls] : "")?.trim() ?? "";
+    const extraEtsyImages: string[] = [];
+    if (!mapping.imageUrls || /^image[_\s-]*1$/i.test(mapping.imageUrls)) {
+      for (let slot = 1; slot <= 10; slot++) {
+        const key = Object.keys(row).find((k) =>
+          new RegExp(`^image[_\\s-]*${slot}$`, "i").test(k.trim()),
+        );
+        if (key && row[key]?.trim()) {
+          extraEtsyImages.push(row[key].trim());
+        }
+      }
+    }
 
     if (!title) {
       errors.push("Missing product title.");
@@ -182,12 +198,16 @@ export function mapCsvRowsToProducts(
     const etsyListingId =
       rawListingId || (etsyUrl ? extractEtsyListingId(etsyUrl) : null) || null;
 
-    const imageUrls = rawImages
-      ? rawImages
-          .split(/[|,\s]+/)
-          .map((item) => item.trim())
-          .filter((item) => item.startsWith("https://"))
-          .slice(0, 8)
+    const combinedRawImages = [rawImages, ...extraEtsyImages].filter(Boolean).join("|");
+    const imageUrls = combinedRawImages
+      ? Array.from(
+          new Set(
+            combinedRawImages
+              .split(/[|,\s]+/)
+              .map((item) => item.trim())
+              .filter((item) => item.startsWith("https://")),
+          ),
+        ).slice(0, 8)
       : [];
 
     if (imageUrls.length === 0) {
