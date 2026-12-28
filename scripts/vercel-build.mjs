@@ -3,11 +3,29 @@ import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import pg from "pg";
 
+function normalizeSslMode(connectionString) {
+  try {
+    const url = new URL(connectionString);
+    const sslMode = url.searchParams.get("sslmode")?.toLowerCase();
+    if (
+      !url.searchParams.get("uselibpqcompat") &&
+      sslMode &&
+      ["prefer", "require", "verify-ca"].includes(sslMode)
+    ) {
+      url.searchParams.set("sslmode", "verify-full");
+      return url.toString();
+    }
+  } catch {
+    // Keep original connection string
+  }
+  return connectionString;
+}
+
 function findUrl(keys) {
   for (const key of keys) {
     const val = process.env[key]?.trim();
     if (val && (val.startsWith("postgres://") || val.startsWith("postgresql://"))) {
-      return val;
+      return normalizeSslMode(val);
     }
   }
   return null;

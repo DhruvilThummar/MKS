@@ -1,19 +1,30 @@
 import { describe, expect, it } from "vitest";
 import {
   isDirectPostgresUrl,
+  normalizePostgresSslMode,
   resolveDirectPostgresUrl,
   resolvePooledPostgresUrl,
 } from "./db-url";
 
 describe("resolveDirectPostgresUrl", () => {
-  it("prefers POSTGRES_URL or DIRECT_URL when DATABASE_URL is a prisma+postgres Accelerate URL", () => {
+  it("prefers POSTGRES_URL or DIRECT_URL when DATABASE_URL is a prisma+postgres Accelerate URL and upgrades sslmode=require to verify-full", () => {
     const resolved = resolveDirectPostgresUrl({
       DATABASE_URL: "prisma+postgres://accelerate.prisma-data.net/?api_key=abc",
       POSTGRES_URL: "postgres://user:pass@db.prisma.io:5432/postgres?sslmode=require",
     });
 
     expect(resolved).toBe(
-      "postgres://user:pass@db.prisma.io:5432/postgres?sslmode=require",
+      "postgres://user:pass@db.prisma.io:5432/postgres?sslmode=verify-full",
+    );
+  });
+
+  it("preserves sslmode=require when uselibpqcompat=true is explicitly set", () => {
+    expect(
+      normalizePostgresSslMode(
+        "postgres://user:pass@db.prisma.io:5432/postgres?uselibpqcompat=true&sslmode=require",
+      ),
+    ).toBe(
+      "postgres://user:pass@db.prisma.io:5432/postgres?uselibpqcompat=true&sslmode=require",
     );
   });
 

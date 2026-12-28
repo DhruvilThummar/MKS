@@ -1,5 +1,23 @@
 export type EnvSource = Record<string, string | undefined>;
 
+const LEGACY_SSL_MODES = new Set(["prefer", "require", "verify-ca"]);
+
+export function normalizePostgresSslMode(connectionString: string): string {
+  const trimmed = connectionString.trim();
+  try {
+    const url = new URL(trimmed);
+    const sslMode = url.searchParams.get("sslmode")?.toLowerCase();
+    const compat = url.searchParams.get("uselibpqcompat");
+    if (!compat && sslMode && LEGACY_SSL_MODES.has(sslMode)) {
+      url.searchParams.set("sslmode", "verify-full");
+      return url.toString();
+    }
+  } catch {
+    // Preserve unparseable connection strings untouched
+  }
+  return trimmed;
+}
+
 export function isDirectPostgresUrl(value: string | undefined | null): value is string {
   if (!value) return false;
   const trimmed = value.trim();
@@ -23,7 +41,7 @@ export function resolveDirectPostgresUrl(env: EnvSource = process.env): string |
 
   for (const candidate of candidates) {
     if (isDirectPostgresUrl(candidate)) {
-      return candidate.trim();
+      return normalizePostgresSslMode(candidate);
     }
   }
 
@@ -45,7 +63,7 @@ export function resolvePooledPostgresUrl(env: EnvSource = process.env): string |
 
   for (const candidate of candidates) {
     if (isDirectPostgresUrl(candidate)) {
-      return candidate.trim();
+      return normalizePostgresSslMode(candidate);
     }
   }
 
