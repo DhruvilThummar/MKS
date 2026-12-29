@@ -13,7 +13,7 @@ export function normalizePostgresSslMode(connectionString: string): string {
       return url.toString();
     }
   } catch {
-    // Preserve unparseable connection strings untouched
+    return trimmed;
   }
   return trimmed;
 }
