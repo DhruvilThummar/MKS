@@ -1,8 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  createLocalAdminToken,
   isSupabaseConfigured,
   LOCAL_ADMIN_COOKIE,
+  revokeLocalAdminTokenId,
+  shouldRotateLocalAdminToken,
   verifyLocalAdminToken,
 } from "@/lib/local-admin-auth";
 
@@ -10,6 +13,23 @@ const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (process.env.NODE_ENV === "production") {
+    const forwardedProto = request.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim()
+      ?.toLowerCase();
+    const hostname =
+      request.headers.get("host")?.split(":")[0]?.toLowerCase() ?? "";
+    const isLocalHost =
+      hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+    if (forwardedProto === "http" && !isLocalHost) {
+      const httpsUrl = request.nextUrl.clone();
+      httpsUrl.protocol = "https:";
+      return NextResponse.redirect(httpsUrl, 308);
+    }
+  }
 
   const response = NextResponse.next({
     request: {
@@ -26,7 +46,7 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  const isLoginRoute = pathname === "/admin/login";
+  const isLoginRoute = pathname === "/admin/login" || pathname === "/admin/reset-password";
 
   // Standalone local admin auth when Supabase is not configured
   if (!isSupabaseConfigured()) {
@@ -42,6 +62,23 @@ export async function proxy(request: NextRequest) {
 
     if (!localSession) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+
+    if (shouldRotateLocalAdminToken(localSession)) {
+      const rotated = await createLocalAdminToken(
+        localSession.email,
+        localSession.role,
+      );
+      if (rotated) {
+        revokeLocalAdminTokenId(localSession.jti, localSession.exp);
+        response.cookies.set(LOCAL_ADMIN_COOKIE, rotated, {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          path: "/",
+          maxAge: 8 * 60 * 60,
+        });
+      }
     }
 
     return response;
@@ -103,5 +140,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

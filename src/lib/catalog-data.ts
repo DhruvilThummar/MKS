@@ -9,7 +9,7 @@ import {
   type Product,
 } from "@/data/catalog";
 import { mapLocalProductToDTO, readLocalStore } from "@/lib/local-store";
-import { getPrismaClient } from "@/lib/prisma";
+import { getReadPrismaClient } from "@/lib/prisma";
 
 function mapDbProduct(row: {
   id: string;
@@ -94,7 +94,7 @@ export async function getPublishedProducts(): Promise<{
   cacheTag("products");
   cacheLife("minutes");
 
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) {
     const store = await readLocalStore();
     const published = store.products
@@ -137,7 +137,7 @@ export async function getPublishedProductBySlug(slug: string): Promise<{
   cacheTag("products");
   cacheLife("minutes");
 
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) {
     const store = await readLocalStore();
     const row =
@@ -176,7 +176,7 @@ export async function getPublishedProductBySlug(slug: string): Promise<{
 }
 
 export async function getDraftProductForPreview(slug: string): Promise<Product | null> {
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) {
     const store = await readLocalStore();
     const row = store.products.find((item) => item.slug === slug && !item.deletedAt);
@@ -207,7 +207,7 @@ export async function getPublishedCategories(): Promise<CategoryDTO[]> {
   cacheTag("categories");
   cacheLife("hours");
 
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) {
     const store = await readLocalStore();
     return store.categories
@@ -247,7 +247,7 @@ export async function getPublishedCollections(): Promise<CollectionDTO[]> {
   cacheTag("collections");
   cacheLife("hours");
 
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) {
     const store = await readLocalStore();
     return store.collections
@@ -337,7 +337,7 @@ export async function resolveSlugRedirect(
   entityType: "product" | "collection" | "category",
   oldSlug: string,
 ): Promise<string | null> {
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) return null;
 
   try {
@@ -382,7 +382,7 @@ export async function getPublishedFaqs(): Promise<FaqCategoryDTO[]> {
   cacheTag("faqs");
   cacheLife("hours");
 
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) return previewFaqCategories;
 
   try {

@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
 
   const timestamp = Math.floor(Date.now() / 1000);
   const folder = "mks-fine-jewelry";
-  const toSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+  const allowedFormats = "avif,jpeg,jpg,png,webp";
+  const toSign = `allowed_formats=${allowedFormats}&folder=${folder}&timestamp=${timestamp}${apiSecret}`;
   const signature = createHash("sha1").update(toSign).digest("hex");
 
   return NextResponse.json({
@@ -50,6 +51,7 @@ export async function POST(request: NextRequest) {
     apiKey,
     timestamp,
     folder,
+    allowedFormats,
     signature,
   });
 }

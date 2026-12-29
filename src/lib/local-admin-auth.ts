@@ -2,11 +2,17 @@ export const LOCAL_ADMIN_COOKIE = "mks_local_admin";
 export const LOCAL_DEV_ADMIN_EMAIL = "admin@mksfinejewelry.com";
 export const LOCAL_DEV_ADMIN_PASSWORD = "mks-admin";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
+const TOKEN_ROTATION_INTERVAL_SECONDS = 15 * 60;
+const MAX_REVOKED_TOKENS = 1000;
+
+const revokedTokenIds = new Map<string, number>();
 
 export type LocalAdminPayload = {
   email: string;
   role: "OWNER" | "EDITOR";
   exp: number;
+  iat?: number;
+  jti?: string;
 };
 
 export function isSupabaseConfigured(): boolean {
@@ -124,6 +130,47 @@ async function importHmacKey(secret: string): Promise<CryptoKey> {
   );
 }
 
+function createTokenId(): string {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return toBase64Url(bytes);
+}
+
+function pruneRevokedTokens(nowSec: number) {
+  for (const [jti, exp] of revokedTokenIds.entries()) {
+    if (exp <= nowSec) {
+      revokedTokenIds.delete(jti);
+    }
+  }
+  while (revokedTokenIds.size > MAX_REVOKED_TOKENS) {
+    const oldest = revokedTokenIds.keys().next().value;
+    if (!oldest) break;
+    revokedTokenIds.delete(oldest);
+  }
+}
+
+export function revokeLocalAdminTokenId(
+  jti: string | undefined,
+  expSeconds?: number,
+  nowMs = Date.now(),
+): void {
+  if (!jti) return;
+  const nowSec = Math.floor(nowMs / 1000);
+  pruneRevokedTokens(nowSec);
+  revokedTokenIds.set(jti, expSeconds ?? nowSec + SESSION_TTL_SECONDS);
+}
+
+export function shouldRotateLocalAdminToken(
+  payload: LocalAdminPayload,
+  nowMs = Date.now(),
+): boolean {
+  const nowSec = Math.floor(nowMs / 1000);
+  if (typeof payload.iat !== "number" || !Number.isInteger(payload.iat)) {
+    return true;
+  }
+  return nowSec - payload.iat >= TOKEN_ROTATION_INTERVAL_SECONDS;
+}
+
 export async function createLocalAdminToken(
   email: string,
   role: "OWNER" | "EDITOR" = "OWNER",
@@ -132,10 +179,13 @@ export async function createLocalAdminToken(
   const secret = getLocalAdminSecret();
   if (!secret) return null;
 
+  const nowSec = Math.floor(nowMs / 1000);
   const payload: LocalAdminPayload = {
     email,
     role,
-    exp: Math.floor(nowMs / 1000) + SESSION_TTL_SECONDS,
+    iat: nowSec,
+    jti: createTokenId(),
+    exp: nowSec + SESSION_TTL_SECONDS,
   };
   const payloadB64 = toBase64Url(
     new TextEncoder().encode(JSON.stringify(payload)),
@@ -180,20 +230,30 @@ export async function verifyLocalAdminToken(
     ) as Partial<LocalAdminPayload>;
 
     const currentMs = nowMs ?? Date.now();
+    const currentSec = Math.floor(currentMs / 1000);
     if (
       typeof parsed.email !== "string" ||
       (parsed.role !== "OWNER" && parsed.role !== "EDITOR") ||
       typeof parsed.exp !== "number" ||
       !Number.isInteger(parsed.exp) ||
-      parsed.exp < Math.floor(currentMs / 1000)
+      parsed.exp < currentSec
     ) {
       return null;
+    }
+
+    if (typeof parsed.jti === "string") {
+      pruneRevokedTokens(currentSec);
+      if (revokedTokenIds.has(parsed.jti)) {
+        return null;
+      }
     }
 
     return {
       email: parsed.email,
       role: parsed.role,
       exp: parsed.exp,
+      ...(typeof parsed.iat === "number" ? { iat: parsed.iat } : {}),
+      ...(typeof parsed.jti === "string" ? { jti: parsed.jti } : {}),
     };
   } catch {
     return null;

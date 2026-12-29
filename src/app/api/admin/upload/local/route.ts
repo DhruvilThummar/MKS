@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-auth";
+import { storeUploadedImage } from "@/lib/object-storage";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/redirect-analytics";
 import {
@@ -88,21 +87,28 @@ export async function POST(request: NextRequest) {
       ? stripImageMetadata(buffer, detectedMime)
       : buffer;
 
+  const mimeByExt = {
+    jpg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    avif: "image/avif",
+  } as const;
   const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;
-  const uploadsDir = path.join(process.cwd(), "public", "uploads");
 
   try {
-    await mkdir(uploadsDir, { recursive: true });
-    await writeFile(path.join(uploadsDir, filename), cleanBytes);
+    const stored = await storeUploadedImage({
+      filename,
+      contentType: mimeByExt[ext],
+      bytes: cleanBytes,
+    });
+    return NextResponse.json({ url: stored.url, provider: stored.provider });
   } catch {
     return NextResponse.json(
       {
         error:
-          "Server storage is read-only. Configure Cloudinary credentials or paste an HTTPS image URL.",
+          "Server storage is read-only. Configure BLOB_READ_WRITE_TOKEN, Cloudinary credentials, or paste an HTTPS image URL.",
       },
       { status: 503 },
     );
   }
-
-  return NextResponse.json({ url: `/uploads/${filename}` });
 }

@@ -3,6 +3,8 @@ import {
   createLocalAdminToken,
   LOCAL_DEV_ADMIN_EMAIL,
   LOCAL_DEV_ADMIN_PASSWORD,
+  revokeLocalAdminTokenId,
+  shouldRotateLocalAdminToken,
   verifyLocalAdminCredentials,
   verifyLocalAdminToken,
 } from "./local-admin-auth";
@@ -41,5 +43,19 @@ describe("local admin auth helpers", () => {
 
     const invalid = verifyLocalAdminCredentials(LOCAL_DEV_ADMIN_EMAIL, "wrong");
     expect(invalid.ok).toBe(false);
+  });
+
+  it("rotates aged tokens and immediately rejects revoked JTIs", async () => {
+    const start = Date.UTC(2026, 11, 16, 12, 0, 0);
+    const token = await createLocalAdminToken("admin@mksfinejewelry.com", "OWNER", start);
+    expect(token).toBeTruthy();
+
+    const verified = await verifyLocalAdminToken(token, start + 1000);
+    expect(verified?.jti).toBeTruthy();
+    expect(shouldRotateLocalAdminToken(verified!, start + 60_000)).toBe(false);
+    expect(shouldRotateLocalAdminToken(verified!, start + 20 * 60_000)).toBe(true);
+
+    revokeLocalAdminTokenId(verified!.jti, verified!.exp, start + 20 * 60_000);
+    expect(await verifyLocalAdminToken(token, start + 20 * 60_000)).toBeNull();
   });
 });

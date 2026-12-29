@@ -5,6 +5,7 @@ export function isOptimizedImageSource(url: string): boolean {
     return (
       host === "res.cloudinary.com" ||
       host.endsWith(".supabase.co") ||
+      host.endsWith(".public.blob.vercel-storage.com") ||
       host === "i.etsystatic.com"
     );
   } catch {

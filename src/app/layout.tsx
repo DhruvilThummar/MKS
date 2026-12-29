@@ -8,6 +8,7 @@ import { CurrencyProvider } from "@/components/currency-context";
 import { JsonLd } from "@/components/json-ld";
 import { PageViewTracker } from "@/components/pageview-tracker";
 import { ProductQuickViewProvider } from "@/components/product-quick-view";
+import { ScrollRestorer } from "@/components/scroll-restorer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getPublishedProducts } from "@/lib/catalog-data";
@@ -129,6 +130,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${jost.variable} ${ebGaramond.variable} ${allura.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col overflow-x-clip font-sans">
+        {process.env.NODE_ENV === "development" && (
+          <script
+            async
+            src="https://unpkg.com/react-scan/dist/auto.global.js"
+            crossOrigin="anonymous"
+          />
+        )}
         <JsonLd data={buildOrganizationJsonLd(settings)} />
         <JsonLd data={buildWebSiteJsonLd(settings)} />
         <a
@@ -174,6 +182,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 gaMeasurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
               />
               <PageViewTracker analyticsMode={settings.analyticsMode} />
+              <ScrollRestorer />
             </Suspense>
           </ProductQuickViewProvider>
         </CurrencyProvider>

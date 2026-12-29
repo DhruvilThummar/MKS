@@ -45,5 +45,9 @@ next-env.d.ts
 /data/
 /public/uploads/
 
+# local docs & agent markdown notes (only README.md stays tracked)
+/local-docs/
+/AGENTS.md
+
 .vercel
 .env*

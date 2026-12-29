@@ -120,7 +120,7 @@ export function ShopTheLook({
         </div>
 
         {/* Right styled-look product selector */}
-        <div data-gsap="reveal-up">
+        <div data-gsap="reveal-up" className="min-w-0">
           {config.eyebrow && (
             <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-text-muted">
               {config.eyebrow}

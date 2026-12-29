@@ -8,6 +8,7 @@ import {
   type CurrencyCode,
 } from "@/lib/currency";
 import { getPrismaClient } from "@/lib/prisma";
+import { fetchWithRetry } from "@/lib/resilience";
 import { getSiteSettings } from "@/lib/settings";
 
 export async function getEcbEurToGbpRate(): Promise<{
@@ -22,16 +23,13 @@ export async function getEcbEurToGbpRate(): Promise<{
   const prisma = getPrismaClient();
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3000);
-    const response = await fetch(
+    const response = await fetchWithRetry(
       "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
       {
-        signal: controller.signal,
         headers: { "User-Agent": "MKSFineJewelry/1.0 (+https://mksfinejewelry.com)" },
       },
+      { timeoutMs: 3000, maxAttempts: 3, baseDelayMs: 200 },
     );
-    clearTimeout(timeout);
 
     if (response.ok) {
       const xml = await response.text();

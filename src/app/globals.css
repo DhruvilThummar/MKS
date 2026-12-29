@@ -4,9 +4,12 @@
   --bg: #f7f4ef;
   --surface-alt: #efece6;
   --text: #111111;
-  --text-muted: #55524d;
+  --text-muted: #4a4742;
   --accent: #c5a880;
   --border: #dcd6cc;
+  --border-strong: #bfb7aa;
+  --danger: #8b1e1e;
+  --danger-bg: #fbf2f2;
   --white: #ffffff;
 }
 
@@ -158,6 +161,59 @@ select {
   cursor: pointer;
 }
 
+button:not(:disabled) {
+  transition: transform 90ms ease, scale 90ms ease, background-color 140ms ease,
+    border-color 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+
+button:not(:disabled):active {
+  scale: 0.98;
+}
+
+@layer components {
+  .mks-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--text);
+    color: var(--white);
+    font-weight: 500;
+    transition: opacity 150ms ease, scale 90ms ease;
+  }
+
+  .mks-btn-primary:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .mks-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg);
+    color: var(--text);
+    font-weight: 500;
+    transition: border-color 150ms ease, background-color 150ms ease, scale 90ms ease;
+  }
+
+  .mks-btn-outline:hover:not(:disabled) {
+    border-color: var(--text);
+    background-color: var(--surface-alt);
+  }
+
+  .mks-field {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg);
+    padding: 0.5rem 0.75rem;
+    color: var(--text);
+    font-size: 0.875rem;
+  }
+}
+
 img {
   background: var(--surface-alt);
 }
@@ -180,5 +236,9 @@ img {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  button:not(:disabled):active {
+    scale: 1 !important;
   }
 }

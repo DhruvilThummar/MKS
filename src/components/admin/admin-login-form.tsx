@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -210,6 +211,14 @@ function LoginFormInner({
           >
             {busy ? "Signing in..." : supabaseEnabled ? "Continue" : "Sign In to Admin"}
           </button>
+          <div className="pt-1 text-right">
+            <Link
+              href="/admin/reset-password"
+              className="text-xs text-text-muted underline decoration-border underline-offset-4 hover:text-text"
+            >
+              Reset password
+            </Link>
+          </div>
         </form>
       )}
 

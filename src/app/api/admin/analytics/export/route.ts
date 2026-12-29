@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-auth";
-import { getPrismaClient } from "@/lib/prisma";
+import { getReadPrismaClient } from "@/lib/prisma";
+import { BackpressureError, withBackpressure } from "@/lib/resilience";
 import { sanitizeCsvCell as csvCell } from "@/lib/security";
 
 export async function GET(request: NextRequest) {
@@ -13,26 +14,45 @@ export async function GET(request: NextRequest) {
   const days = [7, 30, 90].includes(daysParam) ? daysParam : 30;
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) {
     return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
   }
 
-  const [products, clicks, views] = await Promise.all([
-    prisma.product.findMany({
-      where: { deletedAt: null },
-      select: { id: true, title: true, slug: true, status: true },
-      orderBy: { title: "asc" },
-    }),
-    prisma.clickEvent.findMany({
-      where: { isBot: false, createdAt: { gte: since } },
-      select: { productId: true, sessionHash: true },
-    }),
-    prisma.pageView.findMany({
-      where: { productId: { not: null }, createdAt: { gte: since } },
-      select: { productId: true },
-    }),
-  ]);
+  let products: Array<{ id: string; title: string; slug: string; status: string }>;
+  let clicks: Array<{ productId: string; sessionHash: string | null }>;
+  let views: Array<{ productId: string | null }>;
+
+  try {
+    [products, clicks, views] = await withBackpressure(
+      "admin_analytics_export",
+      4,
+      () =>
+        Promise.all([
+          prisma.product.findMany({
+            where: { deletedAt: null },
+            select: { id: true, title: true, slug: true, status: true },
+            orderBy: { title: "asc" },
+          }),
+          prisma.clickEvent.findMany({
+            where: { isBot: false, createdAt: { gte: since } },
+            select: { productId: true, sessionHash: true },
+          }),
+          prisma.pageView.findMany({
+            where: { productId: { not: null }, createdAt: { gte: since } },
+            select: { productId: true },
+          }),
+        ]),
+    );
+  } catch (error) {
+    if (error instanceof BackpressureError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 503, headers: { "Retry-After": String(error.retryAfterSeconds) } },
+      );
+    }
+    throw error;
+  }
 
   const clicksByProduct = new Map<string, Set<string>>();
   for (const click of clicks) {

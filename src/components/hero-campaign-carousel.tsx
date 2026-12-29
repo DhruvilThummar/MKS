@@ -157,9 +157,9 @@ export function HeroCampaignCarousel({
         })}
       </div>
 
-      {/* Balanced editorial vignette for crisp legibility on every slide */}
+      {/* Balanced editorial vignette for crisp sunlight legibility on every slide */}
       <div
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/25 to-black/35 lg:from-black/75 lg:via-black/20"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/35 to-black/40 lg:from-black/80 lg:via-black/25"
         aria-hidden="true"
       />
 
@@ -170,7 +170,7 @@ export function HeroCampaignCarousel({
             type="button"
             onClick={() => stepSlide(-1)}
             aria-label="Previous campaign slide"
-            className="pointer-events-auto inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/35 text-white backdrop-blur-sm transition-all hover:scale-105 hover:border-white hover:bg-black/60 active:scale-95"
+            className="pointer-events-auto inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-black/55 text-white backdrop-blur-sm transition-all hover:scale-105 hover:border-white hover:bg-black/75 active:scale-95"
           >
             <Arrow className="size-4 rotate-180" />
           </button>
@@ -178,7 +178,7 @@ export function HeroCampaignCarousel({
             type="button"
             onClick={() => stepSlide(1)}
             aria-label="Next campaign slide"
-            className="pointer-events-auto inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-black/35 text-white backdrop-blur-sm transition-all hover:scale-105 hover:border-white hover:bg-black/60 active:scale-95"
+            className="pointer-events-auto inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-black/55 text-white backdrop-blur-sm transition-all hover:scale-105 hover:border-white hover:bg-black/75 active:scale-95"
           >
             <Arrow className="size-4" />
           </button>
@@ -256,12 +256,12 @@ export function HeroCampaignCarousel({
                         className={`text-[10px] font-medium tracking-[0.16em] transition-colors ${
                           selected
                             ? "text-white"
-                            : "text-white/55 group-hover:text-white/85"
+                            : "text-white/85 group-hover:text-white"
                         }`}
                       >
                         0{index + 1}
                       </span>
-                      <span className="relative h-[2px] w-7 overflow-hidden bg-white/30 min-[375px]:w-9 sm:w-12">
+                      <span className="relative h-[2px] w-7 overflow-hidden bg-white/40 min-[375px]:w-9 sm:w-12">
                         {selected && (
                           <span
                             key={`bar-${activeIndex}-${paused ? "p" : "r"}`}

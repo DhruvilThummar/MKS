@@ -7,6 +7,7 @@ import { HeroCampaignCarousel } from "@/components/hero-campaign-carousel";
 import { HomeProductShowcase } from "@/components/home-product-showcase";
 import { Arrow, ExternalArrow } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
+import { SectionErrorBoundary } from "@/components/section-error-boundary";
 import { ShopTheLook } from "@/components/shop-the-look";
 import { SocialIcon } from "@/components/social-icons";
 import {
@@ -70,7 +71,9 @@ export default async function Home() {
       />
       <GsapHomeEffects rootId="mks-home-main" showScrollProgress />
       {/* 1. Admin-Managed Full-Screen Campaign Hero Carousel */}
-      <HeroCampaignCarousel slides={settings.heroSlides} />
+      <SectionErrorBoundary sectionName="Hero campaign">
+        <HeroCampaignCarousel slides={settings.heroSlides} />
+      </SectionErrorBoundary>
 
       {/* Subtle Editorial Standards Strip */}
       {settings.standardsBar.length > 0 && (
@@ -132,16 +135,20 @@ export default async function Home() {
       </section>
 
       {/* 3. Interactive Product Carousel with Category Tabs */}
-      <HomeProductShowcase
-        products={products}
-        eyebrow={homeSections.showcaseEyebrow}
-        heading={homeSections.showcaseHeading}
-      />
+      <SectionErrorBoundary sectionName="Featured jewelry showcase">
+        <HomeProductShowcase
+          products={products}
+          eyebrow={homeSections.showcaseEyebrow}
+          heading={homeSections.showcaseHeading}
+        />
+      </SectionErrorBoundary>
 
       {/* 4. Interactive "Shop the Stack" Hotspot Showcase */}
       {settings.shopTheLook.enabled && (
         <div className="border-t border-border bg-surface-alt/55">
-          <ShopTheLook products={products} config={settings.shopTheLook} />
+          <SectionErrorBoundary sectionName="Shop the Look">
+            <ShopTheLook products={products} config={settings.shopTheLook} />
+          </SectionErrorBoundary>
         </div>
       )}
 
@@ -392,29 +399,32 @@ export default async function Home() {
             actionExternal={Boolean(settings.instagramUrl)}
             trackClassName="mt-7 auto-cols-[46%] gap-2.5 sm:mt-8 sm:auto-cols-[31%] sm:gap-3 md:auto-cols-[23.5%] lg:auto-cols-[18.5%]"
           >
-            {curatedInstagram.map((item, index) => (
-              <a
-                key={`${item.url}-${index}`}
-                href={
-                  "href" in item && typeof item.href === "string" && item.href
-                    ? item.href
-                    : settings.instagramUrl || "/shop"
-                }
-                target={settings.instagramUrl ? "_blank" : undefined}
-                rel={settings.instagramUrl ? "noopener noreferrer" : undefined}
-                data-gsap="stagger-item"
-                className="group relative aspect-square overflow-hidden bg-surface-alt snap-start"
-              >
-                <Image
-                  src={item.url}
-                  alt={item.alt}
-                  fill
-                  unoptimized={!isOptimizedImageSource(item.url)}
-                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 24vw, 16vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                />
-              </a>
-            ))}
+            {curatedInstagram.map((item, index) => {
+              const itemHref =
+                "href" in item && typeof item.href === "string" && item.href
+                  ? item.href
+                  : settings.instagramUrl || "/shop";
+              const isExternal = /^https?:\/\//i.test(itemHref);
+              return (
+                <a
+                  key={`${item.url}-${index}`}
+                  href={itemHref}
+                  target={isExternal ? "_blank" : undefined}
+                  rel={isExternal ? "noopener noreferrer" : undefined}
+                  data-gsap="stagger-item"
+                  className="group relative aspect-square overflow-hidden bg-surface-alt snap-start"
+                >
+                  <Image
+                    src={item.url}
+                    alt={item.alt}
+                    fill
+                    unoptimized={!isOptimizedImageSource(item.url)}
+                    sizes="(max-width: 640px) 46vw, (max-width: 1024px) 24vw, 16vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                </a>
+              );
+            })}
           </EditorialCarousel>
         </section>
       )}

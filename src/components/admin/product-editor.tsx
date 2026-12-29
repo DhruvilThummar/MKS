@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   duplicateProductAction,
   generateDraftPreviewUrlAction,
@@ -9,6 +9,7 @@ import {
   type ProductFormPayload,
 } from "@/app/admin/actions";
 import { AdminImageField } from "@/components/admin/admin-image-field";
+import { dedupeInFlight } from "@/lib/async-utils";
 import { isPriceStale } from "@/lib/currency";
 import { extractEtsyListingId } from "@/lib/etsy";
 import { slugify } from "@/lib/security";
@@ -39,6 +40,9 @@ export function ProductEditor({
   const [saving, setSaving] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [fetchingEtsy, setFetchingEtsy] = useState(false);
+  const savingRef = useRef(false);
+  const verifyingRef = useRef(false);
+  const fetchingRef = useRef(false);
   const [etsyNotice, setEtsyNotice] = useState<string | null>(null);
   const [linkInfo, setLinkInfo] = useState<{
     status: string | null;
@@ -90,6 +94,8 @@ export function ProductEditor({
 
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
+    if (savingRef.current) return;
+    savingRef.current = true;
     setError(null);
     setSuccess(null);
     setSaving(true);
@@ -106,36 +112,47 @@ export function ProductEditor({
         }
       }
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
 
   async function handleFetchFromEtsy() {
-    if (!form.etsyUrl.trim()) {
+    const cleanUrl = form.etsyUrl.trim();
+    if (!cleanUrl) {
       setError("Paste an Etsy listing URL first.");
       return;
     }
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
     setFetchingEtsy(true);
     setError(null);
     setEtsyNotice(null);
     try {
-      const res = await fetch("/api/admin/etsy/fetch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: form.etsyUrl.trim() }),
-      });
-      const data = (await res.json()) as {
-        error?: string;
-        etsyListingId?: string | null;
-        title?: string | null;
-        slug?: string | null;
-        description?: string | null;
-        imageUrl?: string | null;
-        priceAmount?: number | null;
-        priceCurrency?: string | null;
-        message?: string;
-      };
-      if (!res.ok) {
+      const { ok, data } = await dedupeInFlight(
+        `etsy-fetch:${cleanUrl}`,
+        async () => {
+          const res = await fetch("/api/admin/etsy/fetch", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: cleanUrl }),
+          });
+          const body = (await res.json()) as {
+            error?: string;
+            etsyListingId?: string | null;
+            title?: string | null;
+            slug?: string | null;
+            description?: string | null;
+            imageUrl?: string | null;
+            priceAmount?: number | null;
+            priceCurrency?: string | null;
+            message?: string;
+          };
+          return { ok: res.ok, data: body };
+        },
+        { ttlMs: 10_000 },
+      );
+      if (!ok) {
         setError(data.error ?? "Could not parse Etsy link.");
         return;
       }
@@ -193,29 +210,38 @@ export function ProductEditor({
         setEtsyNotice(data.message);
       }
     } finally {
+      fetchingRef.current = false;
       setFetchingEtsy(false);
     }
   }
 
   async function handleVerifyLink() {
-    if (!initial.id) return;
+    if (!initial.id || verifyingRef.current) return;
+    verifyingRef.current = true;
     setVerifying(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/products/${initial.id}/verify-link`, {
-        method: "POST",
-      });
-      const data = (await res.json()) as {
-        linkStatus?: string;
-        linkCheckedAt?: string;
-        message?: string;
-      };
+      const data = await dedupeInFlight(
+        `verify-link:${initial.id}`,
+        async () => {
+          const res = await fetch(`/api/admin/products/${initial.id}/verify-link`, {
+            method: "POST",
+          });
+          return (await res.json()) as {
+            linkStatus?: string;
+            linkCheckedAt?: string;
+            message?: string;
+          };
+        },
+        { ttlMs: 5_000 },
+      );
       setLinkInfo({
         status: data.linkStatus ?? "INCONCLUSIVE",
         checkedAt: data.linkCheckedAt ?? new Date().toISOString(),
         message: data.message,
       });
     } finally {
+      verifyingRef.current = false;
       setVerifying(false);
     }
   }

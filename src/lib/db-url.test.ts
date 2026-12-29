@@ -4,6 +4,7 @@ import {
   normalizePostgresSslMode,
   resolveDirectPostgresUrl,
   resolvePooledPostgresUrl,
+  resolveReadReplicaPostgresUrl,
 } from "./db-url";
 
 describe("resolveDirectPostgresUrl", () => {
@@ -56,5 +57,14 @@ describe("resolveDirectPostgresUrl", () => {
     expect(resolveDirectPostgresUrl({})).toBeNull();
     expect(isDirectPostgresUrl("postgres://localhost/db")).toBe(true);
     expect(isDirectPostgresUrl("prisma+postgres://accelerate")).toBe(false);
+  });
+
+  it("resolves optional read-replica URLs with verify-full SSL normalization", () => {
+    expect(resolveReadReplicaPostgresUrl({})).toBeNull();
+    expect(
+      resolveReadReplicaPostgresUrl({
+        DATABASE_REPLICA_URL: "postgres://ro:pw@replica.db.io:5432/app?sslmode=require",
+      }),
+    ).toBe("postgres://ro:pw@replica.db.io:5432/app?sslmode=verify-full");
   });
 });

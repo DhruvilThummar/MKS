@@ -1,10 +1,10 @@
 import "server-only";
 import { isPriceStale } from "@/lib/currency";
 import { readLocalStore } from "@/lib/local-store";
-import { getPrismaClient } from "@/lib/prisma";
+import { getReadPrismaClient } from "@/lib/prisma";
 
 export async function getAdminDashboardData() {
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) {
     const store = await readLocalStore();
     const activeProducts = store.products.filter((p) => !p.deletedAt);
@@ -120,7 +120,7 @@ export async function getAdminDashboardData() {
 }
 
 export async function getAdminProductsList(status: string, q: string) {
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) {
     const store = await readLocalStore();
     const catMap = new Map(store.categories.map((c) => [c.id, c]));
@@ -192,7 +192,7 @@ export async function getAdminProductsList(status: string, q: string) {
 }
 
 export async function getAdminAnalyticsData(days: number) {
-  const prisma = getPrismaClient();
+  const prisma = getReadPrismaClient();
   if (!prisma) return null;
 
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);

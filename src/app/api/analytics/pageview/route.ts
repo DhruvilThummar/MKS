@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { enqueueDeadLetterJob } from "@/lib/dlq";
 import { getPrismaClient } from "@/lib/prisma";
 import {
   createDailySessionHash,
@@ -9,6 +10,7 @@ import {
   isBotOrPrefetch,
 } from "@/lib/redirect-analytics";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { BackpressureError, withBackpressure } from "@/lib/resilience";
 import { assertSameOrigin } from "@/lib/security";
 import { getSiteSettings } from "@/lib/settings";
 
@@ -100,18 +102,36 @@ export async function POST(request: NextRequest) {
       ? createDailySessionHash(ip, request.headers.get("user-agent") ?? "", secret)
       : null;
 
-  await prisma.pageView
-    .create({
-      data: {
-        path: cleanPath,
-        productId,
-        country: getCountry(request),
-        referrerHost,
-        deviceType: getDeviceType(request.headers.get("user-agent") ?? ""),
-        sessionHash,
-      },
-    })
-    .catch(() => {});
+  try {
+    const pageViewPayload = {
+      path: cleanPath,
+      productId,
+      country: getCountry(request),
+      referrerHost,
+      deviceType: getDeviceType(request.headers.get("user-agent") ?? ""),
+      sessionHash,
+    };
+    await withBackpressure("analytics_pageview", 40, () =>
+      prisma.pageView
+        .create({
+          data: pageViewPayload,
+        })
+        .catch(async (error) => {
+          await enqueueDeadLetterJob({
+            jobType: "page_view_record",
+            payload: pageViewPayload,
+            error,
+          });
+        }),
+    );
+  } catch (error) {
+    if (error instanceof BackpressureError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 503, headers: { "Retry-After": String(error.retryAfterSeconds) } },
+      );
+    }
+  }
 
   return NextResponse.json({ ok: true });
 }

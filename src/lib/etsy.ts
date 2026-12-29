@@ -1,3 +1,5 @@
+import { fetchWithRetry } from "@/lib/resilience";
+
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function isValidProductSlug(slug: string): boolean {
@@ -63,37 +65,34 @@ export async function safeFetchEtsyUrl(
       throw new EtsySecurityError("Blocked non-allowlisted Etsy target or redirect URL.");
     }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const response = await fetch(currentUrl, {
+    const response = await fetchWithRetry(
+      currentUrl,
+      {
         method: options.method ?? "GET",
         redirect: "manual",
         cache: "no-store",
-        signal: controller.signal,
         headers: options.headers,
-      });
+      },
+      { timeoutMs, maxAttempts: 2, baseDelayMs: 250 },
+    );
 
-      const isRedirect = response.status >= 300 && response.status < 400;
-      const location = response.headers.get("location");
-      if (isRedirect && location) {
-        if (hop === maxRedirects) {
-          throw new EtsySecurityError("Too many Etsy redirects.");
-        }
-        let nextUrl: string;
-        try {
-          nextUrl = new URL(location, currentUrl).toString();
-        } catch {
-          throw new EtsySecurityError("Invalid Etsy redirect location.");
-        }
-        currentUrl = nextUrl;
-        continue;
+    const isRedirect = response.status >= 300 && response.status < 400;
+    const location = response.headers.get("location");
+    if (isRedirect && location) {
+      if (hop === maxRedirects) {
+        throw new EtsySecurityError("Too many Etsy redirects.");
       }
-
-      return { response, finalUrl: currentUrl };
-    } finally {
-      clearTimeout(timeout);
+      let nextUrl: string;
+      try {
+        nextUrl = new URL(location, currentUrl).toString();
+      } catch {
+        throw new EtsySecurityError("Invalid Etsy redirect location.");
+      }
+      currentUrl = nextUrl;
+      continue;
     }
+
+    return { response, finalUrl: currentUrl };
   }
 
   throw new EtsySecurityError("Too many Etsy redirects.");

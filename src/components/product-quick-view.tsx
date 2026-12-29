@@ -179,7 +179,7 @@ function QuickViewWelcomeDock({
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss return bar"
-        className="inline-flex size-8 shrink-0 items-center justify-center text-bg/70 transition-colors hover:text-bg"
+        className="inline-flex size-8 shrink-0 items-center justify-center text-bg/85 transition-colors hover:text-bg"
       >
         <CloseIcon className="size-4" />
       </button>
@@ -202,8 +202,10 @@ export function ProductQuickViewProvider({
     "idle" | "opened" | "returned" | "blocked"
   >("idle");
   const [popupOpen, setPopupOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const popupRef = useRef<Window | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const recentEtsySlug = useSyncExternalStore(
     subscribeRecentEtsy,
@@ -286,12 +288,36 @@ export function ProductQuickViewProvider({
 
   useEffect(() => {
     if (!activeProduct) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    requestAnimationFrame(() => {
+      dialogRef.current?.focus({ preventScroll: true });
+    });
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         closeQuickView();
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     }
 
@@ -312,12 +338,19 @@ export function ProductQuickViewProvider({
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("focus", handleReturnToMks);
       document.removeEventListener("visibilitychange", handleReturnToMks);
+      previousFocusRef.current?.focus({ preventScroll: true });
     };
   }, [activeProduct, closeQuickView]);
 
   useEffect(() => {
     if (bodyRef.current) {
-      bodyRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      const reduceMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      bodyRef.current.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
     }
   }, [activeProduct?.slug]);
 
@@ -367,7 +400,9 @@ export function ProductQuickViewProvider({
           onClick={closeQuickView}
         >
           <div
-            className="mks-window-enter flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-bg pb-[env(safe-area-inset-bottom)] shadow-[0_32px_90px_rgba(17,17,17,0.32)] sm:max-h-[90dvh] sm:rounded-2xl sm:border-b sm:pb-0"
+            ref={dialogRef}
+            tabIndex={-1}
+            className="mks-window-enter flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border bg-bg pb-[env(safe-area-inset-bottom)] shadow-[0_32px_90px_rgba(17,17,17,0.32)] focus:outline-none sm:max-h-[90dvh] sm:rounded-2xl sm:border-b sm:pb-0"
             onClick={(event) => event.stopPropagation()}
           >
             {/* Subtle champagne-gold luxury top hairline */}

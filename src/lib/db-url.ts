@@ -26,26 +26,29 @@ export function isDirectPostgresUrl(value: string | undefined | null): value is 
   );
 }
 
-/**
- * Resolves a direct TCP `postgres://` or `postgresql://` connection string for
- * Prisma CLI migrations (`prisma.config.ts`) and seeding.
- */
-export function resolveDirectPostgresUrl(env: EnvSource = process.env): string | null {
-  const candidates = [
-    env.DIRECT_URL,
-    env.POSTGRES_URL,
-    env.POSTGRES_PRISMA_URL,
-    env.DATABASE_URL,
-    env.DATABASE_URL_POOLED,
-  ];
-
+function resolveFirstPostgresUrl(
+  candidates: Array<string | undefined>,
+): string | null {
   for (const candidate of candidates) {
     if (isDirectPostgresUrl(candidate)) {
       return normalizePostgresSslMode(candidate);
     }
   }
-
   return null;
+}
+
+/**
+ * Resolves a direct TCP `postgres://` or `postgresql://` connection string for
+ * Prisma CLI migrations (`prisma.config.ts`) and seeding.
+ */
+export function resolveDirectPostgresUrl(env: EnvSource = process.env): string | null {
+  return resolveFirstPostgresUrl([
+    env.DIRECT_URL,
+    env.POSTGRES_URL,
+    env.POSTGRES_PRISMA_URL,
+    env.DATABASE_URL,
+    env.DATABASE_URL_POOLED,
+  ]);
 }
 
 /**
@@ -53,19 +56,23 @@ export function resolveDirectPostgresUrl(env: EnvSource = process.env): string |
  * Next.js build prerendering so parallel workers do not exhaust free-tier direct slots.
  */
 export function resolvePooledPostgresUrl(env: EnvSource = process.env): string | null {
-  const candidates = [
+  return resolveFirstPostgresUrl([
     env.DATABASE_URL_POOLED,
     env.POSTGRES_PRISMA_URL,
     env.POSTGRES_URL,
     env.DIRECT_URL,
     env.DATABASE_URL,
-  ];
+  ]);
+}
 
-  for (const candidate of candidates) {
-    if (isDirectPostgresUrl(candidate)) {
-      return normalizePostgresSslMode(candidate);
-    }
-  }
-
-  return null;
+/**
+ * Resolves an optional PostgreSQL read-replica connection string for splitting
+ * read-heavy catalog and analytics queries away from the primary writer database.
+ */
+export function resolveReadReplicaPostgresUrl(env: EnvSource = process.env): string | null {
+  return resolveFirstPostgresUrl([
+    env.DATABASE_REPLICA_URL,
+    env.POSTGRES_REPLICA_URL,
+    env.READ_REPLICA_URL,
+  ]);
 }

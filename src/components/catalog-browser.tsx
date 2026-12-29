@@ -12,6 +12,7 @@ import { INDICATIVE_PRICE_NOTE } from "@/lib/currency";
 import { useCurrency } from "./currency-context";
 import { SearchIcon } from "./icons";
 import { ProductCard } from "./product-card";
+import { VirtualGrid } from "./virtual-grid";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -25,7 +26,7 @@ export function CatalogBrowser({
   placement = "shop",
   hideCategoryFilter = false,
   hideCollectionFilter = false,
-  pageSize = 24,
+  pageSize = 60,
 }: {
   products: Product[];
   basePath?: string;
@@ -96,7 +97,7 @@ export function CatalogBrowser({
   useGSAP(
     () => {
       const grid = gridRef.current;
-      if (!grid) return;
+      if (!grid || paged.items.length > 16) return;
 
       const mm = gsap.matchMedia();
 
@@ -379,20 +380,19 @@ export function CatalogBrowser({
 
       {paged.items.length ? (
         <>
-          <div
-            ref={gridRef}
-            className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 min-[375px]:gap-x-3.5 min-[375px]:gap-y-8 sm:mt-8 sm:gap-x-6 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-4"
-          >
-            {paged.items.map((product, index) => (
-              <div key={product.slug} data-gsap="catalog-card">
-                <ProductCard
-                  product={product}
-                  placement={placement}
-                  priority={index < 4}
-                />
-              </div>
-            ))}
-          </div>
+          <VirtualGrid
+            items={paged.items}
+            getKey={(product) => product.slug}
+            gridRef={gridRef}
+            gridClassName="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 min-[375px]:gap-x-3.5 min-[375px]:gap-y-8 sm:mt-8 sm:gap-x-6 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-4"
+            renderItem={(product, index) => (
+              <ProductCard
+                product={product}
+                placement={placement}
+                priority={index < 4}
+              />
+            )}
+          />
 
           {paged.totalPages > 1 && (
             <nav

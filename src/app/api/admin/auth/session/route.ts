@@ -4,7 +4,9 @@ import {
   createLocalAdminToken,
   isSupabaseConfigured,
   LOCAL_ADMIN_COOKIE,
+  revokeLocalAdminTokenId,
   verifyLocalAdminCredentials,
+  verifyLocalAdminToken,
 } from "@/lib/local-admin-auth";
 import { getPrismaClient } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -135,12 +137,21 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
   }
 
+  const localToken = request.cookies.get(LOCAL_ADMIN_COOKIE)?.value;
+  if (localToken) {
+    const parsed = await verifyLocalAdminToken(localToken);
+    if (parsed?.jti) {
+      revokeLocalAdminTokenId(parsed.jti, parsed.exp);
+    }
+  }
+
   const supabase = await createSupabaseServerClient();
   if (supabase) {
     await supabase.auth.signOut().catch(() => {});
   }
 
   const response = NextResponse.json({ ok: true });
+  response.headers.set("Cache-Control", "no-store");
   response.cookies.delete(LOCAL_ADMIN_COOKIE);
   response.cookies.delete("mks_admin_session_at");
   return response;

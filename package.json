@@ -17,7 +17,9 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node scripts/run-seed.mjs",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "load-test": "node scripts/load-test.mjs",
+    "doctor": "npx react-doctor@latest"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -42,6 +44,8 @@
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.3.0",
     "prisma": "^7.10.1",
+    "react-doctor": "^0.9.23",
+    "react-scan": "^0.5.7",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vite": "^7.3.8",

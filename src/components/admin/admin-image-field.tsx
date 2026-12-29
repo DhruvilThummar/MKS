@@ -3,6 +3,14 @@
 import { useRef, useState } from "react";
 import { BUILT_IN_GALLERY_IMAGES } from "@/lib/image-utils";
 
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const ALLOWED_UPLOAD_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+]);
+
 export function AdminImageField({
   label,
   value,
@@ -21,6 +29,8 @@ export function AdminImageField({
   aspectClass?: string;
 }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadingRef = useRef(false);
+  const [retryFile, setRetryFile] = useState<File | null>(null);
   const [internalValue, setInternalValue] = useState(defaultValue ?? "");
   const currentValue = value !== undefined ? value : internalValue;
   const [uploading, setUploading] = useState(false);
@@ -34,11 +44,18 @@ export function AdminImageField({
     onChange?.(nextUrl);
   }
 
-  async function handleFileSelect(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-
+  async function uploadImageFile(file: File) {
+    if (uploadingRef.current) return;
+    if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
+      setUploadError("Image must be between 1 byte and 5 MB.");
+      return;
+    }
+    if (file.type && !ALLOWED_UPLOAD_TYPES.has(file.type)) {
+      setUploadError("Unsupported image format. Use JPG, PNG, WebP, or AVIF.");
+      return;
+    }
+    setRetryFile(file);
+    uploadingRef.current = true;
     setUploading(true);
     setUploadError(null);
 
@@ -46,12 +63,13 @@ export function AdminImageField({
       // 1. Try signed Cloudinary upload if configured
       const signRes = await fetch("/api/admin/upload", { method: "POST" });
       if (signRes.ok) {
-        const { cloudName, apiKey, timestamp, folder, signature } =
+        const { cloudName, apiKey, timestamp, folder, allowedFormats, signature } =
           (await signRes.json()) as {
             cloudName: string;
             apiKey: string;
             timestamp: number;
             folder: string;
+            allowedFormats?: string;
             signature: string;
           };
 
@@ -60,6 +78,9 @@ export function AdminImageField({
         cloudForm.append("api_key", apiKey);
         cloudForm.append("timestamp", String(timestamp));
         cloudForm.append("folder", folder);
+        if (allowedFormats) {
+          cloudForm.append("allowed_formats", allowedFormats);
+        }
         cloudForm.append("signature", signature);
 
         const cloudRes = await fetch(
@@ -94,8 +115,16 @@ export function AdminImageField({
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : "Upload failed.");
     } finally {
+      uploadingRef.current = false;
       setUploading(false);
     }
+  }
+
+  function handleFileSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    void uploadImageFile(file);
   }
 
   return (
@@ -165,9 +194,19 @@ export function AdminImageField({
           </div>
 
           {uploadError && (
-            <p className="text-[11px] text-text" role="alert">
-              {uploadError}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-danger" role="alert">
+              <span>{uploadError}</span>
+              {retryFile && (
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => void uploadImageFile(retryFile)}
+                  className="underline font-medium text-text hover:opacity-80"
+                >
+                  Retry upload
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>

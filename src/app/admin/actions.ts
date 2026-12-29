@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { recordAuditLog, requireAdmin } from "@/lib/admin-auth";
+import { runWithConcurrency } from "@/lib/async-utils";
 import { extractEtsyListingId, isAllowlistedEtsyUrl } from "@/lib/etsy";
 import {
   readLocalStore,
@@ -18,6 +19,7 @@ import {
   homeSectionsSchema,
   instagramImageSchema,
   shopTheLookSchema,
+  siteImageUrlSchema,
   siteSettingsSchema,
   socialLinkSchema,
   syncSocialAndLegacySettings,
@@ -25,6 +27,48 @@ import {
   type SiteSettings,
 } from "@/lib/settings";
 import { z } from "zod";
+
+const saveCategorySchema = z.object({
+  id: z.string().max(120),
+  name: z.string().min(1).max(100),
+  slug: z.string().min(1).max(120),
+  description: z.string().max(1000).nullable(),
+  imageUrl: siteImageUrlSchema.nullable(),
+  sortOrder: z.number().int().min(-9999).max(9999),
+  status: z.enum(["DRAFT", "PUBLISHED"]),
+  seoTitle: z.string().max(160).nullable(),
+  seoDescription: z.string().max(320).nullable(),
+});
+
+const saveCollectionSchema = z.object({
+  id: z.string().max(120),
+  name: z.string().min(1).max(100),
+  slug: z.string().min(1).max(120),
+  description: z.string().max(1000).nullable(),
+  bannerUrl: siteImageUrlSchema.nullable(),
+  isFeatured: z.boolean(),
+  sortOrder: z.number().int().min(-9999).max(9999),
+  status: z.enum(["DRAFT", "PUBLISHED"]),
+  seoTitle: z.string().max(160).nullable(),
+  seoDescription: z.string().max(320).nullable(),
+});
+
+const saveFaqCategorySchema = z.object({
+  id: z.string().max(120),
+  name: z.string().min(1).max(120),
+  sortOrder: z.number().int().min(-9999).max(9999),
+  status: z.enum(["DRAFT", "PUBLISHED"]),
+});
+
+const saveFaqItemSchema = z.object({
+  id: z.string().max(120),
+  categoryId: z.string().min(1).max(120),
+  question: z.string().min(1).max(300),
+  answer: z.string().min(1).max(5000),
+  sortOrder: z.number().int().min(-9999).max(9999),
+  status: z.enum(["DRAFT", "PUBLISHED"]),
+  markReviewed: z.boolean(),
+});
 
 export type ProductFormPayload = {
   id?: string;
@@ -189,20 +233,21 @@ export async function saveProductAction(
     return { ok: true, id: savedId };
   }
 
-  const duplicate = await prisma.product.findFirst({
-    where: {
-      slug: cleanSlug,
-      ...(payload.id ? { id: { not: payload.id } } : {}),
-    },
-    select: { id: true },
-  });
+  const [duplicate, existing] = await Promise.all([
+    prisma.product.findFirst({
+      where: {
+        slug: cleanSlug,
+        ...(payload.id ? { id: { not: payload.id } } : {}),
+      },
+      select: { id: true },
+    }),
+    payload.id
+      ? prisma.product.findUnique({ where: { id: payload.id } })
+      : Promise.resolve(null),
+  ]);
   if (duplicate) {
     return { ok: false, error: `Slug '${cleanSlug}' is already in use.` };
   }
-
-  const existing = payload.id
-    ? await prisma.product.findUnique({ where: { id: payload.id } })
-    : null;
 
   const nextLinkStatus = payload.markUnavailable
     ? "UNAVAILABLE"
@@ -467,8 +512,10 @@ export async function bulkProductAction(formData: FormData) {
   if (ids.length === 0) return;
 
   if (!prisma) {
-    const store = await readLocalStore();
-    const settings = await getSiteSettings();
+    const [store, settings] = await Promise.all([
+      readLocalStore(),
+      getSiteSettings(),
+    ]);
     const idSet = new Set(ids);
     const now = new Date().toISOString();
 
@@ -543,21 +590,23 @@ export async function bulkProductAction(formData: FormData) {
       data: { deletedAt: null, status: "DRAFT" },
     });
   } else if (action === "assign_collection" && collectionId) {
-    for (const productId of ids) {
-      await prisma.productCollection
+    await runWithConcurrency(ids, 8, (productId) =>
+      prisma.productCollection
         .upsert({
           where: { productId_collectionId: { productId, collectionId } },
           create: { productId, collectionId },
           update: {},
         })
-        .catch(() => {});
-    }
+        .catch(() => null),
+    );
   } else if (action === "publish") {
-    const settings = await getSiteSettings();
-    const candidates = await prisma.product.findMany({
-      where: { id: { in: ids }, deletedAt: null },
-      include: { images: true },
-    });
+    const [settings, candidates] = await Promise.all([
+      getSiteSettings(),
+      prisma.product.findMany({
+        where: { id: { in: ids }, deletedAt: null },
+        include: { images: true },
+      }),
+    ]);
     const validIds: string[] = [];
     for (const prod of candidates) {
       const errors = validateProductForPublish(
@@ -601,17 +650,21 @@ export async function saveCategoryAction(formData: FormData) {
   const session = await requireAdmin("EDITOR");
   const prisma = getPrismaClient();
 
-  const id = String(formData.get("id") ?? "").trim();
-  const name = sanitizePlainText(String(formData.get("name") ?? ""));
-  const slug = slugify(String(formData.get("slug") ?? name));
-  const description = sanitizePlainText(String(formData.get("description") ?? "")) || null;
-  const imageUrl = String(formData.get("imageUrl") ?? "").trim() || null;
-  const sortOrder = Number(formData.get("sortOrder") ?? "0") || 0;
-  const status = formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
-  const seoTitle = sanitizePlainText(String(formData.get("seoTitle") ?? "")) || null;
-  const seoDescription = sanitizePlainText(String(formData.get("seoDescription") ?? "")) || null;
+  const parsed = saveCategorySchema.safeParse({
+    id: String(formData.get("id") ?? "").trim(),
+    name: sanitizePlainText(String(formData.get("name") ?? "")),
+    slug: slugify(String(formData.get("slug") ?? formData.get("name") ?? "")),
+    description: sanitizePlainText(String(formData.get("description") ?? "")) || null,
+    imageUrl: String(formData.get("imageUrl") ?? "").trim() || null,
+    sortOrder: Math.trunc(Number(formData.get("sortOrder") ?? "0") || 0),
+    status: formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
+    seoTitle: sanitizePlainText(String(formData.get("seoTitle") ?? "")) || null,
+    seoDescription: sanitizePlainText(String(formData.get("seoDescription") ?? "")) || null,
+  });
+  if (!parsed.success) return;
 
-  if (!name || !slug) return;
+  const { id, name, slug, description, imageUrl, sortOrder, status, seoTitle, seoDescription } =
+    parsed.data;
 
   if (!prisma) {
     const store = await readLocalStore();
@@ -678,18 +731,32 @@ export async function saveCollectionAction(formData: FormData) {
   const session = await requireAdmin("EDITOR");
   const prisma = getPrismaClient();
 
-  const id = String(formData.get("id") ?? "").trim();
-  const name = sanitizePlainText(String(formData.get("name") ?? ""));
-  const slug = slugify(String(formData.get("slug") ?? name));
-  const description = sanitizePlainText(String(formData.get("description") ?? "")) || null;
-  const bannerUrl = String(formData.get("bannerUrl") ?? "").trim() || null;
-  const sortOrder = Number(formData.get("sortOrder") ?? "0") || 0;
-  const isFeatured = formData.get("isFeatured") === "on";
-  const status = formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
-  const seoTitle = sanitizePlainText(String(formData.get("seoTitle") ?? "")) || null;
-  const seoDescription = sanitizePlainText(String(formData.get("seoDescription") ?? "")) || null;
+  const parsed = saveCollectionSchema.safeParse({
+    id: String(formData.get("id") ?? "").trim(),
+    name: sanitizePlainText(String(formData.get("name") ?? "")),
+    slug: slugify(String(formData.get("slug") ?? formData.get("name") ?? "")),
+    description: sanitizePlainText(String(formData.get("description") ?? "")) || null,
+    bannerUrl: String(formData.get("bannerUrl") ?? "").trim() || null,
+    isFeatured: formData.get("isFeatured") === "on",
+    sortOrder: Math.trunc(Number(formData.get("sortOrder") ?? "0") || 0),
+    status: formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
+    seoTitle: sanitizePlainText(String(formData.get("seoTitle") ?? "")) || null,
+    seoDescription: sanitizePlainText(String(formData.get("seoDescription") ?? "")) || null,
+  });
+  if (!parsed.success) return;
 
-  if (!name || !slug) return;
+  const {
+    id,
+    name,
+    slug,
+    description,
+    bannerUrl,
+    isFeatured,
+    sortOrder,
+    status,
+    seoTitle,
+    seoDescription,
+  } = parsed.data;
 
   if (!prisma) {
     const store = await readLocalStore();
@@ -760,12 +827,15 @@ export async function saveFaqCategoryAction(formData: FormData) {
   const prisma = getPrismaClient();
   if (!prisma) return;
 
-  const id = String(formData.get("id") ?? "").trim();
-  const name = sanitizePlainText(String(formData.get("name") ?? ""));
-  const sortOrder = Number(formData.get("sortOrder") ?? "0") || 0;
-  const status = formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+  const parsed = saveFaqCategorySchema.safeParse({
+    id: String(formData.get("id") ?? "").trim(),
+    name: sanitizePlainText(String(formData.get("name") ?? "")),
+    sortOrder: Math.trunc(Number(formData.get("sortOrder") ?? "0") || 0),
+    status: formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
+  });
+  if (!parsed.success) return;
 
-  if (!name) return;
+  const { id, name, sortOrder, status } = parsed.data;
 
   if (id) {
     await prisma.faqCategory.update({ where: { id }, data: { name, sortOrder, status } });
@@ -790,15 +860,19 @@ export async function saveFaqItemAction(formData: FormData) {
   const prisma = getPrismaClient();
   if (!prisma) return;
 
-  const id = String(formData.get("id") ?? "").trim();
-  const categoryId = String(formData.get("categoryId") ?? "").trim();
-  const question = sanitizePlainText(String(formData.get("question") ?? ""));
-  const answer = sanitizePlainText(String(formData.get("answer") ?? ""));
-  const sortOrder = Number(formData.get("sortOrder") ?? "0") || 0;
-  const status = formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
-  const markReviewed = formData.get("markReviewed") === "on";
+  const parsed = saveFaqItemSchema.safeParse({
+    id: String(formData.get("id") ?? "").trim(),
+    categoryId: String(formData.get("categoryId") ?? "").trim(),
+    question: sanitizePlainText(String(formData.get("question") ?? "")),
+    answer: sanitizePlainText(String(formData.get("answer") ?? "")),
+    sortOrder: Math.trunc(Number(formData.get("sortOrder") ?? "0") || 0),
+    status: formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
+    markReviewed: formData.get("markReviewed") === "on",
+  });
+  if (!parsed.success) return;
 
-  if (!categoryId || !question || !answer) return;
+  const { id, categoryId, question, answer, sortOrder, status, markReviewed } =
+    parsed.data;
 
   if (id) {
     await prisma.faqItem.update({

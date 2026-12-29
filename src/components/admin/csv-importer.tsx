@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { createIdempotencyKey } from "@/lib/async-utils";
 import {
   inferEtsyColumnMapping,
   mapCsvRowsToProducts,
@@ -24,6 +25,8 @@ export function CsvImporter({ allowEtsyMe }: { allowEtsyMe: boolean }) {
     imageUrls: "",
   });
   const [importing, setImporting] = useState(false);
+  const importingRef = useRef(false);
+  const idempotencyKeyRef = useRef<string>(createIdempotencyKey("csv"));
   const [result, setResult] = useState<{
     createdCount: number;
     updatedCount: number;
@@ -50,15 +53,21 @@ export function CsvImporter({ allowEtsyMe }: { allowEtsyMe: boolean }) {
     setMapping(inferEtsyColumnMapping(parsed.headers));
     setResult(null);
     setError(null);
+    idempotencyKeyRef.current = createIdempotencyKey("csv");
   }
 
   async function handleImport() {
+    if (importingRef.current) return;
+    importingRef.current = true;
     setError(null);
     setImporting(true);
     try {
       const res = await fetch("/api/admin/products/import", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKeyRef.current,
+        },
         body: JSON.stringify({ csvText, mapping }),
       });
       const data = await res.json();
@@ -69,6 +78,7 @@ export function CsvImporter({ allowEtsyMe }: { allowEtsyMe: boolean }) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Import failed.");
     } finally {
+      importingRef.current = false;
       setImporting(false);
     }
   }
@@ -229,9 +239,22 @@ export function CsvImporter({ allowEtsyMe }: { allowEtsyMe: boolean }) {
       )}
 
       {error && (
-        <p role="alert" className="border border-text bg-surface-alt p-4 text-xs">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 border border-text bg-surface-alt p-4 text-xs"
+        >
+          <span>{error}</span>
+          {preview.length > 0 && (
+            <button
+              type="button"
+              disabled={importing}
+              onClick={handleImport}
+              className="mks-btn-outline min-h-9 px-3 text-[11px] uppercase tracking-[0.12em]"
+            >
+              Retry import
+            </button>
+          )}
+        </div>
       )}
 
       {result && (

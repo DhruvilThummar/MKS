@@ -79,8 +79,8 @@ export function MediaManager({
           secondaryImageAlt: "MKS Fine Jewelry secondary campaign angle",
           ctaLabel: "Shop Now",
           ctaHref: "/shop",
-          secondaryCtaLabel: "Explore Bespoke",
-          secondaryCtaHref: "/bespoke",
+          secondaryCtaLabel: "Explore Collections",
+          secondaryCtaHref: "/collections",
         },
       ],
     }));

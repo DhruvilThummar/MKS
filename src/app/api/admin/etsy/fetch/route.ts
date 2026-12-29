@@ -8,6 +8,7 @@ import {
   readBoundedResponseText,
   safeFetchEtsyUrl,
 } from "@/lib/etsy";
+import { parseIdempotencyKey, runIdempotentRequest } from "@/lib/idempotency";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/redirect-analytics";
 import { assertSameOrigin, slugify } from "@/lib/security";
@@ -74,69 +75,92 @@ export async function POST(request: NextRequest) {
   const etsyListingId = extractEtsyListingId(rawUrl);
   const urlTitle = extractTitleFromEtsyUrl(rawUrl);
   const fallbackSlug = urlTitle ? slugify(urlTitle) : etsyListingId ? `piece-${etsyListingId}` : "";
+  const idempotencyKey =
+    parseIdempotencyKey(request) ?? `url:${rawUrl}`;
 
-  try {
-    const { response: res } = await safeFetchEtsyUrl(rawUrl, {
-      allowShortlinks: settings.allowEtsyMe,
-      method: "GET",
-      timeoutMs: 4500,
-      maxRedirects: 3,
-      headers: {
-        "User-Agent": "MKSFineJewelry-AdminImporter/1.0 (+https://mksfinejewelry.com)",
-        Accept: "text/html,application/xhtml+xml",
-      },
-    });
+  const { result: payload, deduplicated } = await runIdempotentRequest(
+    `etsy-fetch:${session.userId}`,
+    idempotencyKey,
+    async () => {
+      try {
+        const { response: res } = await safeFetchEtsyUrl(rawUrl, {
+          allowShortlinks: settings.allowEtsyMe,
+          method: "GET",
+          timeoutMs: 4500,
+          maxRedirects: 3,
+          headers: {
+            "User-Agent": "MKSFineJewelry-AdminImporter/1.0 (+https://mksfinejewelry.com)",
+            Accept: "text/html,application/xhtml+xml",
+          },
+        });
 
-    if (!res.ok) {
-      return NextResponse.json({
-        ok: true,
-        partial: true,
-        etsyListingId,
-        title: urlTitle,
-        slug: fallbackSlug,
-        message: `Etsy returned HTTP ${res.status}. Pre-filled listing ID and title from your URL—upload or confirm images below.`,
-      });
-    }
+        if (!res.ok) {
+          return {
+            status: 200,
+            body: {
+              ok: true,
+              partial: true,
+              etsyListingId,
+              title: urlTitle,
+              slug: fallbackSlug,
+              message: `Etsy returned HTTP ${res.status}. Pre-filled listing ID and title from your URL—upload or confirm images below.`,
+            },
+          };
+        }
 
-    const html = await readBoundedResponseText(res, 512 * 1024);
-    const ogTitle = extractMetaContent(html, "og:title");
-    const cleanTitle = ogTitle
-      ? ogTitle.replace(/\s*-\s*Etsy.*$/i, "").trim()
-      : urlTitle;
-    const description =
-      extractMetaContent(html, "og:description") ??
-      extractMetaContent(html, "description");
-    const ogImage = extractMetaContent(html, "og:image");
-    const priceAmountRaw = extractMetaContent(html, "product:price:amount");
-    const priceCurrency = extractMetaContent(html, "product:price:currency");
-    const parsedPrice = priceAmountRaw ? Number(priceAmountRaw) : null;
+        const html = await readBoundedResponseText(res, 512 * 1024);
+        const ogTitle = extractMetaContent(html, "og:title");
+        const cleanTitle = ogTitle
+          ? ogTitle.replace(/\s*-\s*Etsy.*$/i, "").trim()
+          : urlTitle;
+        const description =
+          extractMetaContent(html, "og:description") ??
+          extractMetaContent(html, "description");
+        const ogImage = extractMetaContent(html, "og:image");
+        const priceAmountRaw = extractMetaContent(html, "product:price:amount");
+        const priceCurrency = extractMetaContent(html, "product:price:currency");
+        const parsedPrice = priceAmountRaw ? Number(priceAmountRaw) : null;
 
-    return NextResponse.json({
-      ok: true,
-      partial: false,
-      etsyListingId,
-      title: cleanTitle ?? urlTitle,
-      slug: cleanTitle ? slugify(cleanTitle) : fallbackSlug,
-      description: description ?? null,
-      imageUrl: ogImage ?? null,
-      priceAmount: parsedPrice && Number.isFinite(parsedPrice) ? parsedPrice : null,
-      priceCurrency: priceCurrency?.toUpperCase() ?? null,
-      message: "Fetched public listing details from Etsy. Please verify image rights and pricing before publishing.",
-    });
-  } catch (error) {
-    if (error instanceof EtsySecurityError) {
-      return NextResponse.json(
-        { error: "Etsy URL redirected to a disallowed host and was blocked." },
-        { status: 400 },
-      );
-    }
-    return NextResponse.json({
-      ok: true,
-      partial: true,
-      etsyListingId,
-      title: urlTitle,
-      slug: fallbackSlug,
-      message: "Could not reach Etsy directly. Pre-filled listing ID and title from your URL.",
-    });
-  }
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            partial: false,
+            etsyListingId,
+            title: cleanTitle ?? urlTitle,
+            slug: cleanTitle ? slugify(cleanTitle) : fallbackSlug,
+            description: description ?? null,
+            imageUrl: ogImage ?? null,
+            priceAmount: parsedPrice && Number.isFinite(parsedPrice) ? parsedPrice : null,
+            priceCurrency: priceCurrency?.toUpperCase() ?? null,
+            message: "Fetched public listing details from Etsy. Please verify image rights and pricing before publishing.",
+          },
+        };
+      } catch (error) {
+        if (error instanceof EtsySecurityError) {
+          return {
+            status: 400,
+            body: { error: "Etsy URL redirected to a disallowed host and was blocked." },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            partial: true,
+            etsyListingId,
+            title: urlTitle,
+            slug: fallbackSlug,
+            message: "Could not reach Etsy directly. Pre-filled listing ID and title from your URL.",
+          },
+        };
+      }
+    },
+    60_000,
+  );
+
+  return NextResponse.json(
+    deduplicated ? { ...payload.body, deduplicated: true } : payload.body,
+    { status: payload.status },
+  );
 }

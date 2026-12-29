@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from "next/server";
+import { enqueueDeadLetterJob } from "@/lib/dlq";
 import { addRedirectParams, isAllowlistedEtsyUrl, isValidProductSlug } from "@/lib/etsy";
 import { readLocalStore } from "@/lib/local-store";
 import { getPrismaClient } from "@/lib/prisma";
@@ -118,23 +119,25 @@ export async function GET(
   const isBot = isBotOrPrefetch(request);
 
   after(async () => {
+    const clickPayload = {
+      productId: product.id,
+      placement,
+      country: getCountry(request),
+      referrerHost: getReferrerHost(request),
+      deviceType: getDeviceType(userAgent),
+      isBot,
+      sessionHash,
+    };
     try {
       await prisma.clickEvent.create({
-        data: {
-          productId: product.id,
-          placement,
-          country: getCountry(request),
-          referrerHost: getReferrerHost(request),
-          deviceType: getDeviceType(userAgent),
-          isBot,
-          sessionHash,
-        },
+        data: clickPayload,
       });
     } catch (error) {
-      console.error(
-        "[etsy-redirect] Failed to record click event",
-        error instanceof Error ? error.message : "Unknown persistence error",
-      );
+      await enqueueDeadLetterJob({
+        jobType: "click_event_record",
+        payload: clickPayload,
+        error,
+      });
     }
   });
 

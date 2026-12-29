@@ -81,15 +81,21 @@ export function HomeProductShowcase({
     for (const child of Array.from(track.children)) {
       observer?.observe(child);
     }
+    const mutationObserver =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(updateScrollMetrics)
+        : null;
+    mutationObserver?.observe(track, { childList: true });
     track.addEventListener("scroll", updateScrollMetrics, { passive: true });
     window.addEventListener("resize", updateScrollMetrics);
     return () => {
       cancelAnimationFrame(rafId);
       observer?.disconnect();
+      mutationObserver?.disconnect();
       track.removeEventListener("scroll", updateScrollMetrics);
       window.removeEventListener("resize", updateScrollMetrics);
     };
-  }, [visibleProducts.length, updateScrollMetrics]);
+  }, [selectedCategory, visibleProducts.length, updateScrollMetrics]);
 
   useEffect(() => {
     if (!isDragging) return;
@@ -173,10 +179,21 @@ export function HomeProductShowcase({
     { scope: sectionRef, dependencies: [selectedCategory, updateScrollMetrics] },
   );
 
+  function getScrollBehavior(): ScrollBehavior {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return "auto";
+    }
+    return "smooth";
+  }
+
   function scrollCarousel(direction: "prev" | "next") {
     const track = trackRef.current;
     if (!track) return;
 
+    const behavior = getScrollBehavior();
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
     const items = Array.from(track.children).filter(
       (node): node is HTMLElement => node instanceof HTMLElement,
@@ -186,13 +203,15 @@ export function HomeProductShowcase({
       const distance = Math.max(260, Math.round(track.clientWidth * 0.75));
       track.scrollBy({
         left: direction === "next" ? distance : -distance,
-        behavior: "smooth",
+        behavior,
       });
       return;
     }
 
-    const baseOffset = items[0].offsetLeft;
-    const itemOffsets = items.map((el) => Math.max(0, el.offsetLeft - baseOffset));
+    const trackRect = track.getBoundingClientRect();
+    const itemOffsets = items.map((el) =>
+      Math.max(0, Math.round(el.getBoundingClientRect().left - trackRect.left + track.scrollLeft)),
+    );
     const currentLeft = track.scrollLeft;
 
     if (direction === "next") {
@@ -203,7 +222,7 @@ export function HomeProductShowcase({
         maxScroll;
       track.scrollTo({
         left: Math.min(maxScroll, nextTarget),
-        behavior: "smooth",
+        behavior,
       });
     } else {
       const minStep = Math.max(0, currentLeft - Math.max(180, track.clientWidth * 0.45));
@@ -214,7 +233,7 @@ export function HomeProductShowcase({
         0;
       track.scrollTo({
         left: Math.max(0, preferred),
-        behavior: "smooth",
+        behavior,
       });
     }
   }
@@ -262,7 +281,7 @@ export function HomeProductShowcase({
             aria-label="Filter featured pieces by category"
             className="no-scrollbar flex w-full flex-nowrap items-center gap-5 overflow-x-auto pb-1 md:w-auto md:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap"
           >
-            {categories.map((cat) => {
+            {categories.map((cat, idx) => {
               const active = selectedCategory === cat;
               return (
                 <button
@@ -270,6 +289,19 @@ export function HomeProductShowcase({
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowRight") {
+                      event.preventDefault();
+                      const nextCat = categories[(idx + 1) % categories.length];
+                      hasInteractedRef.current = true;
+                      setSelectedCategory(nextCat);
+                    } else if (event.key === "ArrowLeft") {
+                      event.preventDefault();
+                      const prevCat = categories[(idx - 1 + categories.length) % categories.length];
+                      hasInteractedRef.current = true;
+                      setSelectedCategory(prevCat);
+                    }
+                  }}
                   onClick={() => {
                     hasInteractedRef.current = true;
                     setSelectedCategory(cat);
@@ -317,6 +349,18 @@ export function HomeProductShowcase({
 
       <div
         ref={trackRef}
+        tabIndex={0}
+        role="region"
+        aria-label={`${heading} product carousel`}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            scrollCarousel("next");
+          } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            scrollCarousel("prev");
+          }
+        }}
         onPointerDown={handlePointerDown}
         onDragStart={(event) => event.preventDefault()}
         onClickCapture={(event) => {

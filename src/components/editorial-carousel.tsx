@@ -119,10 +119,21 @@ export function EditorialCarousel({
     };
   }, [isDragging]);
 
+  function getScrollBehavior(): ScrollBehavior {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return "auto";
+    }
+    return "smooth";
+  }
+
   function scrollByDirection(direction: "prev" | "next") {
     const track = trackRef.current;
     if (!track) return;
 
+    const behavior = getScrollBehavior();
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
     const items = Array.from(track.children).filter(
       (node): node is HTMLElement => node instanceof HTMLElement,
@@ -132,13 +143,15 @@ export function EditorialCarousel({
       const fallbackDistance = Math.max(240, Math.round(track.clientWidth * 0.75));
       track.scrollBy({
         left: direction === "next" ? fallbackDistance : -fallbackDistance,
-        behavior: "smooth",
+        behavior,
       });
       return;
     }
 
-    const baseOffset = items[0].offsetLeft;
-    const itemOffsets = items.map((el) => Math.max(0, el.offsetLeft - baseOffset));
+    const trackRect = track.getBoundingClientRect();
+    const itemOffsets = items.map((el) =>
+      Math.max(0, Math.round(el.getBoundingClientRect().left - trackRect.left + track.scrollLeft)),
+    );
     const currentLeft = track.scrollLeft;
 
     if (direction === "next") {
@@ -150,7 +163,7 @@ export function EditorialCarousel({
         maxScroll;
       track.scrollTo({
         left: Math.min(maxScroll, nextTarget),
-        behavior: "smooth",
+        behavior,
       });
     } else {
       const minStep = Math.max(0, currentLeft - Math.max(180, track.clientWidth * 0.45));
@@ -161,7 +174,7 @@ export function EditorialCarousel({
         0;
       track.scrollTo({
         left: Math.max(0, preferred),
-        behavior: "smooth",
+        behavior,
       });
     }
   }
@@ -182,7 +195,7 @@ export function EditorialCarousel({
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       <div
         data-gsap="reveal-up"
         className="flex flex-wrap items-end justify-between gap-4"
@@ -248,6 +261,18 @@ export function EditorialCarousel({
 
       <div
         ref={trackRef}
+        tabIndex={0}
+        role="region"
+        aria-label={`${heading} carousel`}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            scrollByDirection("next");
+          } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            scrollByDirection("prev");
+          }
+        }}
         onPointerDown={handlePointerDown}
         onDragStart={(event) => event.preventDefault()}
         onClickCapture={(event) => {
