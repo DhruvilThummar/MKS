@@ -39,7 +39,7 @@ async function AdminSettingsContent() {
             name="userId"
             required
             placeholder="Supabase User UUID"
-            className="min-h-10 w-80 border border-border bg-bg px-3 text-sm"
+            className="min-h-10 w-full border border-border bg-bg px-3 text-sm sm:w-80"
           />
           <select name="role" className="min-h-10 border border-border bg-bg px-3 text-sm">
             <option value="EDITOR">EDITOR (content only)</option>

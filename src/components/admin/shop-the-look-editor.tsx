@@ -545,7 +545,7 @@ export function ShopTheLookEditor({
                   </select>
                 </label>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid gap-3 sm:grid-cols-3">
                   <label className="block font-medium">
                     Label
                     <input

@@ -91,7 +91,7 @@ async function AdminCategoriesContent() {
 
         <div className="space-y-4">
           {categories.map((cat) => (
-            <form key={cat.id} action={saveCategoryAction} className="border border-border bg-bg p-5 text-xs space-y-3">
+            <form key={cat.id} action={saveCategoryAction} className="space-y-3 border border-border bg-bg p-4 text-xs sm:p-5">
               <input type="hidden" name="id" value={cat.id} />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <strong className="font-serif text-xl">{cat.name}</strong>
@@ -108,7 +108,7 @@ async function AdminCategoriesContent() {
                   <span className="text-text-muted">{cat._count.products} products · /{cat.slug}</span>
                 </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <input name="name" defaultValue={cat.name} className="min-h-9 border border-border px-2.5 sm:col-span-2" />
                 <input name="slug" defaultValue={cat.slug} className="min-h-9 border border-border px-2.5" />
                 <select name="status" defaultValue={cat.status} className="min-h-9 border border-border px-2.5">

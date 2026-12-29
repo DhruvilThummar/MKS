@@ -28,7 +28,7 @@ export function SiteFooter({
 
   return (
     <footer className="border-t border-border bg-bg">
-      <div className="mx-auto grid max-w-[1380px] gap-9 px-5 py-12 sm:px-6 sm:py-16 md:grid-cols-4 md:gap-10 lg:px-10 lg:py-20">
+      <div className="mx-auto grid max-w-[1380px] gap-9 px-4 py-12 sm:px-6 sm:py-16 md:grid-cols-4 md:gap-10 lg:px-10 lg:py-20">
         <div className="md:col-span-2">
           <Link href="/" className="inline-flex items-center transition-opacity hover:opacity-85" aria-label={`${settings.brandName} home`}>
             <MksBrandLogo variant="dark" size="footer" brandName={settings.brandName} />
@@ -108,12 +108,12 @@ export function SiteFooter({
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-[1380px] flex-col gap-2 px-5 py-5 text-xs text-text-muted sm:px-6 md:flex-row md:items-center md:justify-between lg:px-10">
+        <div className="mx-auto flex max-w-[1380px] flex-col gap-2 px-4 py-5 text-xs text-text-muted sm:px-6 md:flex-row md:items-center md:justify-between lg:px-10">
           <span>© {currentYear} {settings.brandName}. All rights reserved.</span>
           <span>{INDICATIVE_PRICE_NOTE}</span>
         </div>
         {settings.etsyAttributionText && (
-          <div className="mx-auto max-w-[1380px] px-5 pb-5 text-[11px] text-text-muted sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-[1380px] px-4 pb-5 text-[11px] text-text-muted sm:px-6 lg:px-10">
             {settings.etsyAttributionText}
           </div>
         )}

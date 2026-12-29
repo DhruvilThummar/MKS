@@ -76,7 +76,7 @@ async function AdminProductsContent({
         method="GET"
         className="mt-6 flex flex-wrap items-end gap-3 border border-border bg-surface-alt p-4 text-xs"
       >
-        <label className="min-w-[260px] flex-1 font-medium">
+        <label className="min-w-0 flex-1 font-medium sm:min-w-[260px]">
           Add Product from Etsy Listing Link
           <input
             type="url"
@@ -136,7 +136,7 @@ async function AdminProductsContent({
           name="q"
           defaultValue={q}
           placeholder="Search title or slug..."
-          className="min-h-10 flex-1 min-w-[200px] sm:max-w-xs border border-border bg-bg px-3 text-sm"
+          className="min-h-10 min-w-0 flex-1 border border-border bg-bg px-3 text-sm sm:min-w-[200px] sm:max-w-xs"
         />
         <select
           name="status"

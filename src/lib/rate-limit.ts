@@ -9,6 +9,30 @@ export type RateLimitResult = {
 
 const memoryBuckets = new Map<string, { windowStartMs: number; hits: number }>();
 
+function checkInMemoryRateLimit(
+  key: string,
+  windowStartMs: number,
+  limit: number,
+  retryAfterSeconds: number,
+): RateLimitResult {
+  const existing = memoryBuckets.get(key);
+  if (!existing || existing.windowStartMs !== windowStartMs) {
+    memoryBuckets.set(key, { windowStartMs, hits: 1 });
+    return {
+      allowed: true,
+      retryAfterSeconds,
+      remaining: Math.max(0, limit - 1),
+    };
+  }
+
+  existing.hits += 1;
+  return {
+    allowed: existing.hits <= limit,
+    retryAfterSeconds,
+    remaining: Math.max(0, limit - existing.hits),
+  };
+}
+
 /**
  * Enforces a sliding-window DB-backed rate limit (with in-memory fallback when DB is unavailable in local preview).
  */
@@ -47,24 +71,9 @@ export async function checkRateLimit(options: {
         remaining: Math.max(0, options.limit - hits),
       };
     } catch {
-      // Fallback to in-memory limiter if DB is unreachable
+      return checkInMemoryRateLimit(key, windowStartMs, options.limit, retryAfterSeconds);
     }
   }
 
-  const existing = memoryBuckets.get(key);
-  if (!existing || existing.windowStartMs !== windowStartMs) {
-    memoryBuckets.set(key, { windowStartMs, hits: 1 });
-    return {
-      allowed: true,
-      retryAfterSeconds,
-      remaining: Math.max(0, options.limit - 1),
-    };
-  }
-
-  existing.hits += 1;
-  return {
-    allowed: existing.hits <= options.limit,
-    retryAfterSeconds,
-    remaining: Math.max(0, options.limit - existing.hits),
-  };
+  return checkInMemoryRateLimit(key, windowStartMs, options.limit, retryAfterSeconds);
 }

@@ -2,7 +2,7 @@ export function CatalogRouteSkeleton({ detail = false }: { detail?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className="mx-auto max-w-[1280px] animate-pulse px-6 py-16 lg:px-10 lg:py-20"
+      className="mx-auto max-w-[1380px] animate-pulse px-4 py-10 sm:px-6 sm:py-16 lg:px-10 lg:py-20"
     >
       <div className="h-12 w-2/3 max-w-lg bg-surface-alt" />
       {detail ? (

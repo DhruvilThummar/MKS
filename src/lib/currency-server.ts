@@ -73,7 +73,11 @@ export async function getEcbEurToGbpRate(): Promise<{
         };
       }
     } catch {
-      // Ignore DB error when falling back
+      return {
+        rate: FALLBACK_EUR_TO_GBP_RATE,
+        source: "fallback",
+        fetchedAt: new Date().toISOString(),
+      };
     }
   }
 

@@ -294,7 +294,7 @@ export function ProductEditor({
       {/* Prominent Etsy Link Quick-Fill Bar */}
       <div className="border border-border bg-surface-alt p-5 text-xs">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="min-w-[260px] flex-1 font-medium">
+          <label className="min-w-0 flex-1 font-medium sm:min-w-[260px]">
             Etsy Listing Link *
             <input
               type="url"

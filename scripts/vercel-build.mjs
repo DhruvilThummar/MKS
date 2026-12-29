@@ -16,7 +16,7 @@ function normalizeSslMode(connectionString) {
       return url.toString();
     }
   } catch {
-    // Keep original connection string
+    return connectionString;
   }
   return connectionString;
 }

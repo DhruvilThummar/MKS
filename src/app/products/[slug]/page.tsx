@@ -177,7 +177,7 @@ async function ProductDetails({
   ];
 
   return (
-    <main className="mx-auto max-w-[1280px] px-6 pb-24 pt-10 lg:px-10 lg:py-16">
+    <main className="mx-auto max-w-[1380px] px-4 pb-24 pt-10 sm:px-6 lg:px-10 lg:py-16">
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
       <JsonLd
         data={buildProductJsonLd({

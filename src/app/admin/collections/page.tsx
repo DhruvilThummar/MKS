@@ -96,7 +96,7 @@ async function AdminCollectionsContent() {
 
         <div className="space-y-4">
           {collections.map((col) => (
-            <form key={col.id} action={saveCollectionAction} className="border border-border bg-bg p-5 text-xs space-y-3">
+            <form key={col.id} action={saveCollectionAction} className="space-y-3 border border-border bg-bg p-4 text-xs sm:p-5">
               <input type="hidden" name="id" value={col.id} />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <strong className="font-serif text-xl">{col.name}</strong>
@@ -113,7 +113,7 @@ async function AdminCollectionsContent() {
                   <span className="text-text-muted">{col._count.products} products · /{col.slug}</span>
                 </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <input name="name" defaultValue={col.name} className="min-h-9 border border-border px-2.5 sm:col-span-2" />
                 <input name="slug" defaultValue={col.slug} className="min-h-9 border border-border px-2.5" />
                 <select name="status" defaultValue={col.status} className="min-h-9 border border-border px-2.5">

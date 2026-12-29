@@ -163,7 +163,7 @@ export function CookieBanner({
           aria-label="Cookie consent"
           className="fixed inset-x-0 bottom-0 z-[90] border-t border-border bg-bg p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(17,17,17,0.08)] sm:p-6"
         >
-          <div className="mx-auto max-w-[1280px]">
+          <div className="mx-auto max-w-[1380px]">
             <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
                 <p className="text-sm font-medium text-text">Your privacy choices</p>
