@@ -72,20 +72,58 @@ export function HomeProductShowcase({
     const track = trackRef.current;
     if (!track) return;
 
-    updateScrollMetrics();
+    const rafId = requestAnimationFrame(updateScrollMetrics);
     const observer =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(updateScrollMetrics)
         : null;
     observer?.observe(track);
+    for (const child of Array.from(track.children)) {
+      observer?.observe(child);
+    }
     track.addEventListener("scroll", updateScrollMetrics, { passive: true });
     window.addEventListener("resize", updateScrollMetrics);
     return () => {
+      cancelAnimationFrame(rafId);
       observer?.disconnect();
       track.removeEventListener("scroll", updateScrollMetrics);
       window.removeEventListener("resize", updateScrollMetrics);
     };
   }, [visibleProducts.length, updateScrollMetrics]);
+
+  useEffect(() => {
+    if (!isDragging) return;
+
+    function onWindowPointerMove(event: PointerEvent) {
+      const track = trackRef.current;
+      if (!dragRef.current.active || !track) return;
+      const delta = event.clientX - dragRef.current.startX;
+      if (Math.abs(delta) > 6) {
+        dragRef.current.moved = true;
+      }
+      if (dragRef.current.moved) {
+        track.scrollLeft = dragRef.current.startScrollLeft - delta;
+      }
+    }
+
+    function onWindowPointerUp() {
+      if (!dragRef.current.active) return;
+      dragRef.current.active = false;
+      setIsDragging(false);
+      requestAnimationFrame(() => {
+        dragRef.current.moved = false;
+      });
+    }
+
+    window.addEventListener("pointermove", onWindowPointerMove);
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerUp);
+    };
+  }, [isDragging]);
 
   useGSAP(
     () => {
@@ -138,15 +176,53 @@ export function HomeProductShowcase({
   function scrollCarousel(direction: "prev" | "next") {
     const track = trackRef.current;
     if (!track) return;
-    const distance = Math.max(260, Math.round(track.clientWidth * 0.75));
-    track.scrollBy({
-      left: direction === "next" ? distance : -distance,
-      behavior: "smooth",
-    });
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const items = Array.from(track.children).filter(
+      (node): node is HTMLElement => node instanceof HTMLElement,
+    );
+
+    if (items.length === 0) {
+      const distance = Math.max(260, Math.round(track.clientWidth * 0.75));
+      track.scrollBy({
+        left: direction === "next" ? distance : -distance,
+        behavior: "smooth",
+      });
+      return;
+    }
+
+    const baseOffset = items[0].offsetLeft;
+    const itemOffsets = items.map((el) => Math.max(0, el.offsetLeft - baseOffset));
+    const currentLeft = track.scrollLeft;
+
+    if (direction === "next") {
+      const minStep = Math.min(maxScroll, currentLeft + Math.max(180, track.clientWidth * 0.45));
+      const nextTarget =
+        itemOffsets.find((pos) => pos > currentLeft + 16 && pos >= minStep - 40) ??
+        itemOffsets.find((pos) => pos > currentLeft + 16) ??
+        maxScroll;
+      track.scrollTo({
+        left: Math.min(maxScroll, nextTarget),
+        behavior: "smooth",
+      });
+    } else {
+      const minStep = Math.max(0, currentLeft - Math.max(180, track.clientWidth * 0.45));
+      const prevCandidates = itemOffsets.filter((pos) => pos < currentLeft - 16);
+      const preferred =
+        [...prevCandidates].reverse().find((pos) => pos <= minStep + 40) ??
+        prevCandidates[prevCandidates.length - 1] ??
+        0;
+      track.scrollTo({
+        left: Math.max(0, preferred),
+        behavior: "smooth",
+      });
+    }
   }
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch" || event.button !== 0 || !scrollState.hasOverflow) {
+      return;
+    }
     const track = trackRef.current;
     if (!track) return;
     dragRef.current = {
@@ -156,27 +232,6 @@ export function HomeProductShowcase({
       moved: false,
     };
     setIsDragging(true);
-  }
-
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (!dragRef.current.active || !trackRef.current) return;
-    const delta = event.clientX - dragRef.current.startX;
-    if (Math.abs(delta) > 6) {
-      dragRef.current.moved = true;
-    }
-    if (dragRef.current.moved) {
-      trackRef.current.scrollLeft = dragRef.current.startScrollLeft - delta;
-    }
-  }
-
-  function endDrag() {
-    if (!dragRef.current.active) return;
-    dragRef.current.active = false;
-    setIsDragging(false);
-    // Reset moved flag after click bubble check
-    requestAnimationFrame(() => {
-      dragRef.current.moved = false;
-    });
   }
 
   if (products.length === 0) {
@@ -263,18 +318,15 @@ export function HomeProductShowcase({
       <div
         ref={trackRef}
         onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onPointerLeave={endDrag}
+        onDragStart={(event) => event.preventDefault()}
         onClickCapture={(event) => {
           if (dragRef.current.moved) {
             event.preventDefault();
             event.stopPropagation();
           }
         }}
-        className={`no-scrollbar mt-6 grid auto-cols-[72%] grid-flow-col gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory min-[380px]:auto-cols-[62%] sm:mt-10 sm:auto-cols-[44%] sm:gap-4 md:auto-cols-[31%] lg:auto-cols-[23.6%] lg:gap-6 ${
-          isDragging ? "cursor-grabbing select-none snap-none" : "sm:cursor-grab"
+        className={`no-scrollbar mt-6 grid auto-cols-[72%] grid-flow-col gap-3.5 overflow-x-auto pb-2 min-[380px]:auto-cols-[62%] sm:mt-10 sm:auto-cols-[44%] sm:gap-4 md:auto-cols-[31%] lg:auto-cols-[23.6%] lg:gap-6 ${
+          isDragging ? "cursor-grabbing select-none snap-none" : "snap-x snap-mandatory sm:cursor-grab"
         }`}
       >
         {visibleProducts.map((product, index) => (

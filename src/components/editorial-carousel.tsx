@@ -42,14 +42,14 @@ export function EditorialCarousel({
     const track = trackRef.current;
     if (!track) return;
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const hasOverflow = maxScroll > 8;
+    const hasOverflow = maxScroll > 6;
     const progress = hasOverflow
       ? Math.min(1, Math.max(0, track.scrollLeft / maxScroll))
       : 0;
     setScrollState({
       progress,
-      canPrev: track.scrollLeft > 8,
-      canNext: track.scrollLeft < maxScroll - 8,
+      canPrev: track.scrollLeft > 6,
+      canNext: track.scrollLeft < maxScroll - 6,
       hasOverflow,
     });
   }, []);
@@ -58,33 +58,118 @@ export function EditorialCarousel({
     const track = trackRef.current;
     if (!track) return;
 
-    updateMetrics();
-    const observer =
+    const rafId = requestAnimationFrame(updateMetrics);
+    const resizeObserver =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(updateMetrics)
         : null;
-    observer?.observe(track);
+    resizeObserver?.observe(track);
+    for (const child of Array.from(track.children)) {
+      resizeObserver?.observe(child);
+    }
+
+    const mutationObserver =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(updateMetrics)
+        : null;
+    mutationObserver?.observe(track, { childList: true });
+
     track.addEventListener("scroll", updateMetrics, { passive: true });
     window.addEventListener("resize", updateMetrics);
     return () => {
-      observer?.disconnect();
+      cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
       track.removeEventListener("scroll", updateMetrics);
       window.removeEventListener("resize", updateMetrics);
     };
   }, [updateMetrics]);
 
+  useEffect(() => {
+    if (!isDragging) return;
+
+    function onWindowPointerMove(event: PointerEvent) {
+      const track = trackRef.current;
+      if (!dragRef.current.active || !track) return;
+      const delta = event.clientX - dragRef.current.startX;
+      if (Math.abs(delta) > 6) {
+        dragRef.current.moved = true;
+      }
+      if (dragRef.current.moved) {
+        track.scrollLeft = dragRef.current.startScrollLeft - delta;
+      }
+    }
+
+    function onWindowPointerUp() {
+      if (!dragRef.current.active) return;
+      dragRef.current.active = false;
+      setIsDragging(false);
+      requestAnimationFrame(() => {
+        dragRef.current.moved = false;
+      });
+    }
+
+    window.addEventListener("pointermove", onWindowPointerMove);
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerUp);
+    };
+  }, [isDragging]);
+
   function scrollByDirection(direction: "prev" | "next") {
     const track = trackRef.current;
     if (!track) return;
-    const distance = Math.max(240, Math.round(track.clientWidth * 0.75));
-    track.scrollBy({
-      left: direction === "next" ? distance : -distance,
-      behavior: "smooth",
-    });
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const items = Array.from(track.children).filter(
+      (node): node is HTMLElement => node instanceof HTMLElement,
+    );
+
+    if (items.length === 0) {
+      const fallbackDistance = Math.max(240, Math.round(track.clientWidth * 0.75));
+      track.scrollBy({
+        left: direction === "next" ? fallbackDistance : -fallbackDistance,
+        behavior: "smooth",
+      });
+      return;
+    }
+
+    const baseOffset = items[0].offsetLeft;
+    const itemOffsets = items.map((el) => Math.max(0, el.offsetLeft - baseOffset));
+    const currentLeft = track.scrollLeft;
+
+    if (direction === "next") {
+      // Advance cleanly by 1 full card past the current scroll position (or at least 1/2 viewport)
+      const minStep = Math.min(maxScroll, currentLeft + Math.max(180, track.clientWidth * 0.45));
+      const nextTarget =
+        itemOffsets.find((pos) => pos > currentLeft + 16 && pos >= minStep - 40) ??
+        itemOffsets.find((pos) => pos > currentLeft + 16) ??
+        maxScroll;
+      track.scrollTo({
+        left: Math.min(maxScroll, nextTarget),
+        behavior: "smooth",
+      });
+    } else {
+      const minStep = Math.max(0, currentLeft - Math.max(180, track.clientWidth * 0.45));
+      const prevCandidates = itemOffsets.filter((pos) => pos < currentLeft - 16);
+      const preferred =
+        [...prevCandidates].reverse().find((pos) => pos <= minStep + 40) ??
+        prevCandidates[prevCandidates.length - 1] ??
+        0;
+      track.scrollTo({
+        left: Math.max(0, preferred),
+        behavior: "smooth",
+      });
+    }
   }
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === "touch" || !scrollState.hasOverflow) return;
+    if (event.pointerType === "touch" || event.button !== 0 || !scrollState.hasOverflow) {
+      return;
+    }
     const track = trackRef.current;
     if (!track) return;
     dragRef.current = {
@@ -94,26 +179,6 @@ export function EditorialCarousel({
       moved: false,
     };
     setIsDragging(true);
-  }
-
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (!dragRef.current.active || !trackRef.current) return;
-    const delta = event.clientX - dragRef.current.startX;
-    if (Math.abs(delta) > 6) {
-      dragRef.current.moved = true;
-    }
-    if (dragRef.current.moved) {
-      trackRef.current.scrollLeft = dragRef.current.startScrollLeft - delta;
-    }
-  }
-
-  function endDrag() {
-    if (!dragRef.current.active) return;
-    dragRef.current.active = false;
-    setIsDragging(false);
-    requestAnimationFrame(() => {
-      dragRef.current.moved = false;
-    });
   }
 
   return (
@@ -184,23 +249,16 @@ export function EditorialCarousel({
       <div
         ref={trackRef}
         onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onPointerLeave={endDrag}
+        onDragStart={(event) => event.preventDefault()}
         onClickCapture={(event) => {
           if (dragRef.current.moved) {
             event.preventDefault();
             event.stopPropagation();
           }
         }}
-        className={`no-scrollbar grid grid-flow-col overflow-x-auto pb-2 snap-x snap-mandatory ${trackClassName} ${
-          scrollState.hasOverflow
-            ? isDragging
-              ? "cursor-grabbing select-none snap-none"
-              : "sm:cursor-grab"
-            : ""
-        }`}
+        className={`no-scrollbar grid grid-flow-col overflow-x-auto pb-2 ${
+          isDragging ? "cursor-grabbing select-none snap-none" : "snap-x snap-mandatory sm:cursor-grab"
+        } ${trackClassName}`}
       >
         {children}
       </div>

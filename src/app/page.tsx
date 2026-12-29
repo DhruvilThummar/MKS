@@ -42,7 +42,8 @@ export default async function Home() {
 
   const featuredCollections = collections.filter((c) => c.isFeatured);
   const heroSplitCollections = featuredCollections.slice(0, 2);
-  const trioCollections = featuredCollections.slice(2, 5);
+  const storyCollections =
+    featuredCollections.length > 0 ? featuredCollections : collections;
   const approvedClaims = settings.claimsRegister.filter((c) => c.approved);
   const curatedInstagram = settings.instagramImages.slice(0, 12);
   const activeSocialLinks = getActiveSocialLinks(settings);
@@ -96,11 +97,7 @@ export default async function Home() {
           heading={homeSections.categoriesHeading}
           actionLabel={homeSections.categoriesLinkLabel}
           actionHref="/shop"
-          trackClassName={`mt-6 auto-cols-[46%] gap-3.5 min-[480px]:auto-cols-[38%] sm:mt-8 sm:auto-cols-[30%] sm:gap-4 md:auto-cols-[23%] ${
-            categoryTiles.length > 6
-              ? "lg:auto-cols-[15.5%] lg:gap-5"
-              : "lg:grid-flow-row lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:pb-0"
-          }`}
+          trackClassName="mt-6 auto-cols-[46%] gap-3.5 min-[480px]:auto-cols-[36%] sm:mt-8 sm:auto-cols-[29%] sm:gap-4 md:auto-cols-[23.5%] lg:auto-cols-[21.5%] lg:gap-5"
         >
           {categoryTiles.map((tile) => (
             <Link
@@ -148,16 +145,16 @@ export default async function Home() {
         </div>
       )}
 
-      {/* 5. 2-Up Full-Bleed Iconic Campaign Split */}
+      {/* 5. 2-Up Full-Bleed Iconic Campaign Split (Swipeable Carousel on Mobile) */}
       {heroSplitCollections.length > 0 && (
         <section aria-label="Featured editorial campaigns">
-          <div className="grid sm:grid-cols-2">
+          <div className="no-scrollbar flex snap-x snap-mandatory gap-0 overflow-x-auto sm:grid sm:grid-cols-2 sm:overflow-visible">
             {heroSplitCollections.map((collection) => (
               <Link
                 key={collection.slug}
                 href={`/collections/${collection.slug}`}
                 data-gsap="parallax-wrap"
-                className="group relative flex aspect-[4/4.2] items-end overflow-hidden bg-surface-alt sm:aspect-[4/4.4] lg:aspect-[5/4] xl:aspect-[4/3]"
+                className="group relative flex w-[88vw] shrink-0 snap-start aspect-[4/4.2] items-end overflow-hidden bg-surface-alt sm:w-auto sm:shrink sm:aspect-[4/4.4] lg:aspect-[5/4] xl:aspect-[4/3]"
               >
                 <div data-gsap="parallax-media" className="absolute inset-0">
                   {collection.bannerUrl ? (
@@ -203,17 +200,17 @@ export default async function Home() {
         </section>
       )}
 
-      {/* 6. Editorial Collection Trio — Interactive Carousel */}
-      {trioCollections.length > 0 && (
+      {/* 6. Editorial Collections — Interactive Carousel Across All Screens */}
+      {storyCollections.length > 0 && (
         <section className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
           <EditorialCarousel
             eyebrow={homeSections.storiesEyebrow}
             heading={homeSections.storiesHeading}
             actionLabel="View all collections"
             actionHref="/collections"
-            trackClassName="mt-7 auto-cols-[84%] gap-4 min-[480px]:auto-cols-[64%] sm:mt-10 sm:auto-cols-[48%] md:grid-flow-row md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0"
+            trackClassName="mt-7 auto-cols-[82%] gap-4 min-[480px]:auto-cols-[62%] sm:mt-10 sm:auto-cols-[46%] md:auto-cols-[36%] lg:auto-cols-[31.5%] lg:gap-6"
           >
-            {trioCollections.map((collection) => (
+            {storyCollections.map((collection) => (
               <Link
                 key={collection.slug}
                 href={`/collections/${collection.slug}`}
@@ -393,11 +390,7 @@ export default async function Home() {
             actionLabel={settings.instagramUrl ? "Follow on Instagram" : undefined}
             actionHref={settings.instagramUrl || undefined}
             actionExternal={Boolean(settings.instagramUrl)}
-            trackClassName={`mt-7 auto-cols-[46%] gap-2.5 sm:mt-8 sm:auto-cols-[31%] sm:gap-3 md:auto-cols-[24%] ${
-              curatedInstagram.length > 6
-                ? "lg:auto-cols-[15.5%]"
-                : "lg:grid-flow-row lg:grid-cols-6 lg:overflow-visible lg:pb-0"
-            }`}
+            trackClassName="mt-7 auto-cols-[46%] gap-2.5 sm:mt-8 sm:auto-cols-[31%] sm:gap-3 md:auto-cols-[23.5%] lg:auto-cols-[18.5%]"
           >
             {curatedInstagram.map((item, index) => (
               <a

@@ -30,7 +30,11 @@ export function HeroCampaignCarousel({
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const touchStartXRef = useRef<number | null>(null);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerSwipeRef = useRef<{ active: boolean; startX: number }>({
+    active: false,
+    startX: 0,
+  });
   const total = slides.length;
 
   const goToSlide = useCallback(
@@ -73,8 +77,6 @@ export function HeroCampaignCarousel({
       data-gsap="hero-section"
       aria-roledescription="carousel"
       aria-label="Featured MKS Fine Jewelry campaigns"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       onKeyDown={(event) => {
@@ -82,19 +84,35 @@ export function HeroCampaignCarousel({
         if (event.key === "ArrowLeft") stepSlide(-1);
       }}
       onTouchStart={(event) => {
-        touchStartXRef.current = event.touches[0]?.clientX ?? null;
+        const touch = event.touches[0];
+        touchRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
       }}
       onTouchEnd={(event) => {
-        const startX = touchStartXRef.current;
-        const endX = event.changedTouches[0]?.clientX ?? null;
-        touchStartXRef.current = null;
-        if (startX === null || endX === null) return;
-        const delta = startX - endX;
-        if (Math.abs(delta) > 45) {
-          stepSlide(delta > 0 ? 1 : -1);
+        const start = touchRef.current;
+        const end = event.changedTouches[0];
+        touchRef.current = null;
+        if (!start || !end) return;
+        const dx = start.x - end.clientX;
+        const dy = start.y - end.clientY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          stepSlide(dx > 0 ? 1 : -1);
         }
       }}
-      className="mks-hero-fullscreen relative isolate flex items-end overflow-hidden bg-text"
+      onPointerDown={(event) => {
+        if (event.pointerType === "touch" || event.button !== 0 || total <= 1) return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest("a, button")) return;
+        pointerSwipeRef.current = { active: true, startX: event.clientX };
+      }}
+      onPointerUp={(event) => {
+        if (!pointerSwipeRef.current.active) return;
+        const dx = pointerSwipeRef.current.startX - event.clientX;
+        pointerSwipeRef.current.active = false;
+        if (Math.abs(dx) > 55) {
+          stepSlide(dx > 0 ? 1 : -1);
+        }
+      }}
+      className="mks-hero-fullscreen relative isolate flex items-end overflow-hidden bg-text select-none"
     >
       {/* Layered cross-fade campaign slides with subtle Ken Burns scale */}
       <div data-gsap="hero-media" className="absolute inset-0">
@@ -194,6 +212,8 @@ export function HeroCampaignCarousel({
 
             <div
               data-gsap="hero-item"
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
               className="mt-5 grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-4"
             >
               <Link
