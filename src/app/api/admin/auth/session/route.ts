@@ -40,6 +40,22 @@ export async function POST(request: NextRequest) {
     const email = body?.email ?? "";
     const password = body?.password ?? "";
 
+    const normalizedEmail = email.trim().toLowerCase().slice(0, 200);
+    if (normalizedEmail) {
+      const emailRate = await checkRateLimit({
+        scope: "admin_login_email",
+        ip: normalizedEmail,
+        limit: 10,
+        windowMs: 15 * 60 * 1000,
+      });
+      if (!emailRate.allowed) {
+        return NextResponse.json(
+          { error: "Too many authentication attempts for this account. Try again in 15 minutes." },
+          { status: 429, headers: { "Retry-After": String(emailRate.retryAfterSeconds) } },
+        );
+      }
+    }
+
     const verified = verifyLocalAdminCredentials(email, password);
     if (!verified.ok) {
       return NextResponse.json({ error: verified.error }, { status: 401 });
@@ -54,6 +70,7 @@ export async function POST(request: NextRequest) {
     }
 
     const response = NextResponse.json({ ok: true, role: verified.role });
+    response.headers.set("Cache-Control", "no-store");
     response.cookies.set(LOCAL_ADMIN_COOKIE, token, {
       httpOnly: true,
       sameSite: "lax",

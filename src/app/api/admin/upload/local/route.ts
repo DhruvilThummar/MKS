@@ -3,40 +3,19 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-auth";
-import { assertSameOrigin } from "@/lib/security";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/redirect-analytics";
+import {
+  assertSameOrigin,
+  detectImageMimeFromBytes,
+  stripImageMetadata,
+} from "@/lib/security";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
-function detectImageExtension(bytes: Uint8Array): "jpg" | "png" | "webp" | "avif" | null {
-  if (bytes.length < 12) return null;
-  // JPEG: FF D8 FF
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
-    return "jpg";
-  }
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
-  if (
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47
-  ) {
-    return "png";
-  }
-  // WebP: RIFF....WEBP
-  if (
-    bytes[0] === 0x52 &&
-    bytes[1] === 0x49 &&
-    bytes[2] === 0x46 &&
-    bytes[3] === 0x46 &&
-    bytes[8] === 0x57 &&
-    bytes[9] === 0x45 &&
-    bytes[10] === 0x42 &&
-    bytes[11] === 0x50
-  ) {
-    return "webp";
-  }
-  // AVIF: ....ftypavif
-  if (
+function isAvifBytes(bytes: Uint8Array): boolean {
+  if (bytes.length < 12) return false;
+  return (
     bytes[4] === 0x66 &&
     bytes[5] === 0x74 &&
     bytes[6] === 0x79 &&
@@ -45,10 +24,7 @@ function detectImageExtension(bytes: Uint8Array): "jpg" | "png" | "webp" | "avif
     bytes[9] === 0x76 &&
     bytes[10] === 0x69 &&
     bytes[11] === 0x66
-  ) {
-    return "avif";
-  }
-  return null;
+  );
 }
 
 export async function POST(request: NextRequest) {
@@ -59,6 +35,20 @@ export async function POST(request: NextRequest) {
   const session = await requireAdminApi("EDITOR");
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const ip = getClientIp(request) ?? session.userId;
+  const rate = await checkRateLimit({
+    scope: "admin_upload_local",
+    ip,
+    limit: 40,
+    windowMs: 60 * 1000,
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many upload requests. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
   }
 
   const formData = await request.formData().catch(() => null);
@@ -75,7 +65,17 @@ export async function POST(request: NextRequest) {
   }
 
   const buffer = new Uint8Array(await file.arrayBuffer());
-  const ext = detectImageExtension(buffer);
+  const detectedMime = detectImageMimeFromBytes(buffer);
+  const mimeToExt = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+  } as const;
+  let ext: "jpg" | "png" | "webp" | "avif" | null =
+    detectedMime && detectedMime !== "image/heic" ? mimeToExt[detectedMime] : null;
+  if (!ext && isAvifBytes(buffer)) {
+    ext = "avif";
+  }
   if (!ext) {
     return NextResponse.json(
       { error: "Unsupported image format. Use JPG, PNG, WebP, or AVIF." },
@@ -83,12 +83,17 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const cleanBytes =
+    detectedMime && detectedMime !== "image/heic"
+      ? stripImageMetadata(buffer, detectedMime)
+      : buffer;
+
   const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;
   const uploadsDir = path.join(process.cwd(), "public", "uploads");
 
   try {
     await mkdir(uploadsDir, { recursive: true });
-    await writeFile(path.join(uploadsDir, filename), buffer);
+    await writeFile(path.join(uploadsDir, filename), cleanBytes);
   } catch {
     return NextResponse.json(
       {

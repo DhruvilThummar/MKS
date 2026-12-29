@@ -3,6 +3,7 @@ import {
   assertSameOrigin,
   createDraftPreviewToken,
   detectImageMimeFromBytes,
+  sanitizeCsvCell,
   slugify,
   stripImageMetadata,
   verifyDraftPreviewToken,
@@ -62,5 +63,14 @@ describe("security helpers", () => {
 
   it("normalizes clean slugs", () => {
     expect(slugify("14K Étoile Signet Ring!")).toBe("14k-etoile-signet-ring");
+  });
+
+  it("neutralizes CSV formula injection and escapes delimiters", () => {
+    expect(sanitizeCsvCell("=CMD|'/C calc'!A0")).toBe("'=CMD|'/C calc'!A0");
+    expect(sanitizeCsvCell("+SUM(1,2)")).toBe("\"'+SUM(1,2)\"");
+    expect(sanitizeCsvCell("-2+3")).toBe("'-2+3");
+    expect(sanitizeCsvCell("@SUM(A1)")).toBe("'@SUM(A1)");
+    expect(sanitizeCsvCell("\t=1+1")).toBe("'\t=1+1");
+    expect(sanitizeCsvCell('Gold "14k", Ring')).toBe('"Gold ""14k"", Ring"');
   });
 });

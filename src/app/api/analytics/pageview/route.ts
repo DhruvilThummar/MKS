@@ -9,6 +9,7 @@ import {
   isBotOrPrefetch,
 } from "@/lib/redirect-analytics";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { assertSameOrigin } from "@/lib/security";
 import { getSiteSettings } from "@/lib/settings";
 
 const payloadSchema = z.object({
@@ -17,6 +18,10 @@ const payloadSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  if (!assertSameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid origin." }, { status: 403 });
+  }
+
   if (isBotOrPrefetch(request)) {
     return NextResponse.json({ ok: true, ignored: true });
   }

@@ -1,14 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-auth";
 import { getPrismaClient } from "@/lib/prisma";
-
-function csvCell(value: string | number): string {
-  const raw = String(value);
-  if (/[",\n\r]/.test(raw)) {
-    return `"${raw.replace(/"/g, '""')}"`;
-  }
-  return raw;
-}
+import { sanitizeCsvCell as csvCell } from "@/lib/security";
 
 export async function GET(request: NextRequest) {
   const session = await requireAdminApi("EDITOR");

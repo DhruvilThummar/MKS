@@ -37,10 +37,12 @@ export function isUsingDefaultDevPassword(): boolean {
 }
 
 function constantTimeStringEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 1) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  const len = Math.max(a.length, b.length, 32);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < len; i += 1) {
+    const ca = i < a.length ? a.charCodeAt(i) : 0;
+    const cb = i < b.length ? b.charCodeAt(i) : 0;
+    diff |= ca ^ cb;
   }
   return diff === 0;
 }
@@ -182,6 +184,7 @@ export async function verifyLocalAdminToken(
       typeof parsed.email !== "string" ||
       (parsed.role !== "OWNER" && parsed.role !== "EDITOR") ||
       typeof parsed.exp !== "number" ||
+      !Number.isInteger(parsed.exp) ||
       parsed.exp < Math.floor(currentMs / 1000)
     ) {
       return null;

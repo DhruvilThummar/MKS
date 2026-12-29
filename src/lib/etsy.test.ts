@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   addRedirectParams,
+  EtsySecurityError,
   extractEtsyListingId,
   extractTitleFromEtsyUrl,
   isAllowlistedEtsyUrl,
   isValidProductSlug,
+  safeFetchEtsyUrl,
 } from "./etsy";
 
 describe("Etsy redirect helpers", () => {
@@ -17,11 +19,14 @@ describe("Etsy redirect helpers", () => {
     expect(isValidProductSlug("Ring")).toBe(false);
   });
 
-  it("allows only HTTPS Etsy hosts", () => {
+  it("allows only clean HTTPS Etsy hosts without credentials or custom ports", () => {
     expect(isAllowlistedEtsyUrl("https://www.etsy.com/listing/123")).toBe(true);
     expect(isAllowlistedEtsyUrl("https://shop.etsy.com/listing/123")).toBe(true);
     expect(isAllowlistedEtsyUrl("http://www.etsy.com/listing/123")).toBe(false);
     expect(isAllowlistedEtsyUrl("https://evil.example.com")).toBe(false);
+    expect(isAllowlistedEtsyUrl("https://etsy.com.evil.com/listing/123")).toBe(false);
+    expect(isAllowlistedEtsyUrl("https://user:pass@www.etsy.com/listing/123")).toBe(false);
+    expect(isAllowlistedEtsyUrl("https://www.etsy.com:8443/listing/123")).toBe(false);
   });
 
   it("adds campaign parameters without removing existing parameters", () => {
@@ -45,5 +50,44 @@ describe("Etsy redirect helpers", () => {
       "14k Gold Diamond Drop Earrings",
     );
     expect(extractTitleFromEtsyUrl("https://www.etsy.com/shop/mks")).toBeNull();
+  });
+});
+
+describe("safeFetchEtsyUrl SSRF guard", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("blocks redirects targeting non-allowlisted or metadata hosts", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response(null, {
+        status: 302,
+        headers: { location: "http://169.254.169.254/latest/meta-data/" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      safeFetchEtsyUrl("https://www.etsy.com/listing/123"),
+    ).rejects.toBeInstanceOf(EtsySecurityError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("follows allowlisted Etsy HTTPS redirects up to maxRedirects", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 301,
+          headers: { location: "https://www.etsy.com/listing/123/canonical" },
+        }),
+      )
+      .mockResolvedValueOnce(new Response("<title>Etsy</title>", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await safeFetchEtsyUrl("https://etsy.com/listing/123");
+    expect(result.finalUrl).toBe("https://www.etsy.com/listing/123/canonical");
+    expect(result.response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

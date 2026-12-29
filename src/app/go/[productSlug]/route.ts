@@ -51,6 +51,7 @@ export async function GET(
     );
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    response.headers.set("Cache-Control", "no-store, private");
     return response;
   }
 
@@ -66,13 +67,22 @@ export async function GET(
     Math.floor(now.getTime() / REDIRECT_RATE_WINDOW_MS) * REDIRECT_RATE_WINDOW_MS,
   );
   const rateLimitKey = createRateLimitKey(ip, rateLimitSecret);
-  const [bucket] = await prisma.$queryRaw<Array<{ hits: number }>>`
-    INSERT INTO "RateLimitBucket" ("key", "windowStart", "hits")
-    VALUES (${rateLimitKey}, ${windowStart}, 1)
-    ON CONFLICT ("key", "windowStart")
-    DO UPDATE SET "hits" = "RateLimitBucket"."hits" + 1
-    RETURNING "hits"
-  `;
+  let bucket: { hits: number } | undefined;
+  try {
+    [bucket] = await prisma.$queryRaw<Array<{ hits: number }>>`
+      INSERT INTO "RateLimitBucket" ("key", "windowStart", "hits")
+      VALUES (${rateLimitKey}, ${windowStart}, 1)
+      ON CONFLICT ("key", "windowStart")
+      DO UPDATE SET "hits" = "RateLimitBucket"."hits" + 1
+      RETURNING "hits"
+    `;
+  } catch (error) {
+    console.error(
+      "[etsy-redirect] Failed to update rate-limit bucket",
+      error instanceof Error ? error.message : "Unknown database error",
+    );
+    return unavailableResponse("Temporarily unable to process redirect.");
+  }
 
   if (!bucket || bucket.hits > REDIRECT_RATE_LIMIT) {
     const retryAfter = Math.max(
@@ -134,6 +144,7 @@ export async function GET(
   );
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Cache-Control", "no-store, private");
   return response;
 }
 
@@ -142,5 +153,6 @@ function unavailableResponse(message = "Etsy redirects are not configured."): Ne
   response.headers.set("Retry-After", "60");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Cache-Control", "no-store, private");
   return response;
 }

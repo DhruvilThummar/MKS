@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-auth";
 import {
+  EtsySecurityError,
   extractEtsyListingId,
   extractTitleFromEtsyUrl,
   isAllowlistedEtsyUrl,
+  readBoundedResponseText,
+  safeFetchEtsyUrl,
 } from "@/lib/etsy";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/redirect-analytics";
 import { assertSameOrigin, slugify } from "@/lib/security";
 import { getSiteSettings } from "@/lib/settings";
 
@@ -41,6 +46,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const ip = getClientIp(request) ?? session.userId;
+  const rate = await checkRateLimit({
+    scope: "admin_etsy_fetch",
+    ip,
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many Etsy metadata requests. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   const body = (await request.json().catch(() => null)) as { url?: string } | null;
   const rawUrl = body?.url?.trim() ?? "";
 
@@ -57,18 +76,16 @@ export async function POST(request: NextRequest) {
   const fallbackSlug = urlTitle ? slugify(urlTitle) : etsyListingId ? `piece-${etsyListingId}` : "";
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4500);
-    const res = await fetch(rawUrl, {
+    const { response: res } = await safeFetchEtsyUrl(rawUrl, {
+      allowShortlinks: settings.allowEtsyMe,
       method: "GET",
-      redirect: "follow",
-      signal: controller.signal,
+      timeoutMs: 4500,
+      maxRedirects: 3,
       headers: {
         "User-Agent": "MKSFineJewelry-AdminImporter/1.0 (+https://mksfinejewelry.com)",
         Accept: "text/html,application/xhtml+xml",
       },
     });
-    clearTimeout(timeout);
 
     if (!res.ok) {
       return NextResponse.json({
@@ -81,7 +98,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const html = await res.text();
+    const html = await readBoundedResponseText(res, 512 * 1024);
     const ogTitle = extractMetaContent(html, "og:title");
     const cleanTitle = ogTitle
       ? ogTitle.replace(/\s*-\s*Etsy.*$/i, "").trim()
@@ -106,7 +123,13 @@ export async function POST(request: NextRequest) {
       priceCurrency: priceCurrency?.toUpperCase() ?? null,
       message: "Fetched public listing details from Etsy. Please verify image rights and pricing before publishing.",
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof EtsySecurityError) {
+      return NextResponse.json(
+        { error: "Etsy URL redirected to a disallowed host and was blocked." },
+        { status: 400 },
+      );
+    }
     return NextResponse.json({
       ok: true,
       partial: true,

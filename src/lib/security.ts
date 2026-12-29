@@ -277,3 +277,17 @@ function concatUint8Arrays(parts: Uint8Array[]): Uint8Array {
   }
   return out;
 }
+
+/**
+ * Neutralizes CSV formula injection triggers and escapes RFC 4180 delimiters.
+ */
+export function sanitizeCsvCell(value: string | number): string {
+  let raw = String(value);
+  if (/^[\t\r ]*[=+\-@]|^[\t\r]/.test(raw)) {
+    raw = `'${raw}`;
+  }
+  if (/[",\n\r]/.test(raw)) {
+    return `"${raw.replace(/"/g, '""')}"`;
+  }
+  return raw;
+}
